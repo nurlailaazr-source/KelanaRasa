@@ -1,0 +1,2325 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Kelana Rasa — Kantin Vokasi UI</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        kr: {
+                            sky: '#D4E4FA',
+                            skyLight: '#E3EEFC',
+                            yellow: '#FFF8A6',
+                            coral: '#EF5A45',
+                            orange: '#F48244',
+                            green: '#8CB83E',
+                            greenDark: '#6E9926',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom gradients matching the UI design mockups */
+        .bg-kr-coral-grad {
+            background: linear-gradient(135deg, #F58544 0%, #EC5044 100%);
+        }
+        .bg-kr-green-grad {
+            background: linear-gradient(180deg, #A9C965 0%, #83AD36 100%);
+        }
+        .bg-kr-progress-track {
+            background: linear-gradient(90deg, #A9C965 0%, #FFE45E 100%);
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Custom Range Slider (Kelipatan 5.000) */
+        input[type="range"].kr-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 6px;
+            background: linear-gradient(90deg, #F58544 0%, #EC5044 100%);
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"].kr-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #9CC247;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+        input[type="range"].kr-slider::-webkit-slider-thumb:active {
+            transform: scale(1.15);
+        }
+        input[type="range"].kr-slider::-moz-range-thumb {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #9CC247;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+            cursor: pointer;
+        }
+
+        /* Roulette Spin Animation */
+        @keyframes pulseRing {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.04); }
+        }
+        .roulette-spinning {
+            animation: pulseRing 0.35s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-slate-200 text-slate-900 font-sans antialiased selection:bg-kr-coral selection:text-white">
+
+    <!-- Mobile App Shell Container (Centered on desktop, full width on mobile) -->
+    <div id="appShell" class="max-w-[430px] mx-auto min-h-screen bg-kr-yellow shadow-2xl relative flex flex-col overflow-x-hidden pb-24">
+
+        <!-- =========================================================
+             VIEW 1: HOMEPAGE
+        ========================================================== -->
+        <section id="view-home" class="view-section flex-1 flex flex-col">
+            <!-- Top Sky Blue Header -->
+            <header class="bg-kr-sky px-5 pt-6 pb-5 flex items-center justify-between">
+                <div>
+                    <h1 class="font-display font-extrabold text-[28px] leading-[1.08] tracking-tight text-kr-coral">
+                        Kelana<br>Rasa
+                    </h1>
+                </div>
+                <button onclick="openNotifications()" class="relative p-2.5 rounded-full hover:bg-white/40 transition-colors" aria-label="Notifikasi">
+                    <i data-lucide="bell" class="w-7 h-7 text-slate-800 fill-slate-800"></i>
+                    <span id="notifDot" class="absolute top-2.5 right-2.5 w-2.5 h-2.5 rounded-full bg-kr-coral ring-2 ring-kr-sky"></span>
+                </button>
+            </header>
+
+            <!-- Home Body -->
+            <div class="px-5 pt-5 space-y-6 flex-1">
+                <!-- Search Trigger Bar -->
+                <div onclick="switchTab('search', true)" class="bg-kr-coral-grad rounded-full px-4 py-3 flex items-center gap-3 shadow-md cursor-pointer active:scale-[0.99] transition-transform">
+                    <i data-lucide="search" class="w-5 h-5 text-white stroke-[2.5]"></i>
+                    <span class="text-white/95 text-sm font-medium">Search something yummy...</span>
+                </div>
+
+                <!-- Popular This Week -->
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 class="font-display font-extrabold text-lg text-slate-900">Popular This Week</h2>
+                        <button onclick="openAllPopular()" class="text-xs font-bold text-slate-800 hover:text-kr-coral transition-colors">See All</button>
+                    </div>
+                    <!-- Horizontal Carousel -->
+                    <div id="popularCarousel" class="flex gap-3.5 overflow-x-auto no-scrollbar pb-1">
+                        <!-- Rendered via JS -->
+                    </div>
+                </div>
+
+                <!-- Explore by Tenant (4x2 Paginated Grid) -->
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 class="font-display font-extrabold text-lg text-slate-900">Explore by Tenant</h2>
+                        <span id="tenantPageLabel" class="text-[11px] font-semibold text-slate-600">1 / 2</span>
+                    </div>
+                    <div id="tenantGridHome" class="grid grid-cols-4 gap-2.5">
+                        <!-- Rendered via JS -->
+                    </div>
+                    <!-- Pagination Dots -->
+                    <div id="tenantPaginationDots" class="flex items-center justify-center gap-1.5 mt-3">
+                        <!-- Rendered via JS -->
+                    </div>
+                </div>
+
+                <!-- Weekly Mission Card -->
+                <div>
+                    <h2 class="font-display font-extrabold text-lg text-slate-900 mb-2.5">Weekly Mission</h2>
+                    <div class="bg-kr-sky rounded-3xl p-4 shadow-xs border border-white/50">
+                        <div class="bg-white rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-2xs">
+                            <p id="homeMissionTitle" class="font-display font-bold text-xs text-slate-900 leading-snug">
+                                Submit 2 food reviews at Kanvok
+                            </p>
+                            <button onclick="switchTab('challenge')" class="bg-kr-green-grad text-white text-xs font-bold px-4 py-1.5 rounded-full shadow-xs shrink-0 active:scale-95 transition-transform">
+                                start
+                            </button>
+                        </div>
+
+                        <div class="mt-3.5">
+                            <div class="flex items-center justify-between text-xs font-bold text-slate-800 mb-1.5">
+                                <span>Your Progress:</span>
+                                <span id="homeMissionCount" class="text-slate-700">0 / 2</span>
+                            </div>
+                            <!-- Custom Apple Progress Bar -->
+                            <div class="relative h-4 w-full bg-kr-progress-track rounded-full p-0.5 flex items-center shadow-inner">
+                                <div id="homeMissionFill" class="h-full bg-kr-greenDark rounded-full transition-all duration-500" style="width: 10%;"></div>
+                                <!-- Apple Marker -->
+                                <div id="homeAppleMarker" class="absolute -top-2 transition-all duration-500" style="left: calc(10% - 10px);">
+                                    <svg width="22" height="24" viewBox="0 0 24 26" fill="none">
+                                        <path d="M12 6C12 3 14.5 1.5 16.5 2C16 4.5 14 6 12 6Z" fill="#6E9926"/>
+                                        <path d="M12 6.5C8.5 5 4 7.5 4 13C4 18.5 8 24 12 24C16 24 20 18.5 20 13C20 7.5 15.5 5 12 6.5Z" fill="#E63946"/>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-3 flex items-center justify-between gap-2">
+                            <p class="text-[11px] font-semibold text-slate-700">
+                                Reward: <span class="text-kr-coral font-extrabold italic">Foodie Reviewer Badge!</span>
+                            </p>
+                            <button onclick="switchTab('challenge')" class="bg-white hover:bg-slate-50 text-slate-800 text-[11px] font-bold px-3 py-1 rounded-full border border-slate-300 shadow-2xs flex items-center gap-0.5 shrink-0">
+                                See More <i data-lucide="chevron-right" class="w-3 h-3"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Food Roulette Promo Card -->
+                <div class="pb-4">
+                    <h2 class="font-display font-extrabold text-lg text-slate-900 mb-2.5">Food Roulette</h2>
+                    <div class="bg-kr-sky rounded-3xl p-5 text-center shadow-xs border border-white/50">
+                        <h3 class="font-display font-extrabold text-lg text-slate-900">Not Sure What to Eat?</h3>
+                        <p class="text-xs text-slate-700 mt-0.5">Let Kelana Rasa decide for you!</p>
+                        <button onclick="openRouletteView()" class="mt-3.5 inline-flex items-center gap-2 bg-white hover:bg-slate-50 text-slate-900 font-bold text-xs px-5 py-2.5 rounded-full border border-slate-400 shadow-xs active:scale-95 transition-transform">
+                            <span>Try Food Roulette</span>
+                            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             VIEW 2: SEARCH & FILTER (PRICE RANGE KELIPATAN 5.000)
+        ========================================================== -->
+        <section id="view-search" class="view-section hidden flex-1 flex flex-col">
+            <!-- Top Sky Blue Header: Food Discovery -->
+            <header class="bg-kr-sky px-5 pt-6 pb-5 flex items-center justify-between">
+                <h1 class="font-display font-extrabold text-[28px] leading-[1.08] tracking-tight text-kr-coral">
+                    Food<br>Discovery
+                </h1>
+                <button onclick="openNotifications()" class="relative p-2.5 rounded-full hover:bg-white/40 transition-colors" aria-label="Notifikasi">
+                    <i data-lucide="bell" class="w-7 h-7 text-slate-800 fill-slate-800"></i>
+                </button>
+            </header>
+
+            <div class="px-5 pt-5 flex-1 flex flex-col">
+                <!-- Coral Search Input -->
+                <div class="bg-kr-coral-grad rounded-full px-4 py-3 flex items-center gap-2.5 shadow-md">
+                    <i data-lucide="search" class="w-5 h-5 text-white stroke-[2.5] shrink-0"></i>
+                    <input
+                        type="text"
+                        id="searchMenuInput"
+                        placeholder="Search something yummy..."
+                        class="bg-transparent text-white placeholder:text-white/85 text-sm font-medium w-full focus:outline-none"
+                    >
+                    <button id="clearSearchInputBtn" onclick="clearSearchText()" class="hidden text-white/90 hover:text-white">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- Filter Options Header -->
+                <div class="flex items-center justify-between mt-5 pb-2 border-b border-slate-800/30">
+                    <h2 class="font-display font-extrabold text-base text-slate-900">Filter Options</h2>
+                    <button onclick="resetSearchFilters()" class="text-xs font-bold text-slate-800 hover:text-kr-coral transition-colors">
+                        Reset Filters
+                    </button>
+                </div>
+
+                <!-- Food Category Pills -->
+                <div class="mt-3.5">
+                    <label class="block text-sm font-semibold text-slate-900 mb-2">Food Category</label>
+                    <div id="searchCategoryPills" class="flex items-center gap-2 flex-wrap">
+                        <!-- Rendered via JS: All, Main Course, Snacks, Drinks -->
+                    </div>
+                </div>
+
+                <!-- Price Range Slider (Kelipatan Rp5.000 s/d Rp50.000) -->
+                <div class="mt-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="text-sm font-semibold text-slate-900">Price Range</label>
+                        <span id="searchPriceLabel" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-white text-kr-coral border border-kr-coral/30 shadow-2xs">
+                            Semua Harga
+                        </span>
+                    </div>
+                    <input
+                        type="range"
+                        id="searchPriceSlider"
+                        min="5000"
+                        max="55000"
+                        step="5000"
+                        value="55000"
+                        class="kr-slider"
+                    >
+                    <div class="flex items-center justify-between text-xs font-bold text-slate-800 mt-1.5">
+                        <span>Rp5.000</span>
+                        <span>Rp50.000</span>
+                    </div>
+                    <p id="searchPriceHint" class="text-[11px] text-slate-600 mt-1">
+                        Geser untuk filter maksimal budget (kelipatan Rp5.000).
+                    </p>
+                </div>
+
+                <!-- Food Results Grid -->
+                <div class="mt-5 pb-6 flex-1">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="font-display font-extrabold text-base text-slate-900">Food Results</h3>
+                        <span id="searchResultCount" class="text-xs font-bold text-slate-700">0 menu</span>
+                    </div>
+
+                    <div id="searchResultsGrid" class="grid grid-cols-2 gap-3">
+                        <!-- Rendered via JS -->
+                    </div>
+
+                    <div id="searchEmptyState" class="hidden bg-kr-sky rounded-3xl p-6 text-center mt-2">
+                        <p class="font-display font-bold text-sm text-slate-900">Menu tidak ditemukan</p>
+                        <p class="text-xs text-slate-600 mt-1">Coba naikkan batas budget atau ganti kategori makanan.</p>
+                        <button onclick="resetSearchFilters()" class="mt-3 px-4 py-2 rounded-full bg-kr-coral-grad text-white text-xs font-bold shadow-xs">
+                            Reset Filter
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             VIEW 3: WEEKLY CHALLENGE (GAMIFIKASI ANTI-CURANG)
+        ========================================================== -->
+        <section id="view-challenge" class="view-section hidden flex-1 flex flex-col">
+            <!-- Top Sky Blue Header -->
+            <header class="bg-kr-sky px-5 pt-6 pb-5 flex items-center justify-between">
+                <h1 class="font-display font-extrabold text-[28px] leading-[1.08] tracking-tight text-kr-coral">
+                    Weekly<br>Challenge
+                </h1>
+                <button onclick="openNotifications()" class="relative p-2.5 rounded-full hover:bg-white/40 transition-colors" aria-label="Notifikasi">
+                    <i data-lucide="bell" class="w-7 h-7 text-slate-800 fill-slate-800"></i>
+                </button>
+            </header>
+
+            <div class="px-5 pt-5 space-y-5 flex-1 pb-6">
+                <!-- Banner Vokasi Food Hunt -->
+                <div class="bg-kr-sky rounded-3xl p-4 shadow-xs border border-white/50">
+                    <span class="inline-block bg-kr-green-grad text-white text-[10px] font-extrabold uppercase tracking-wider px-3 py-0.5 rounded-full">
+                        THIS WEEK
+                    </span>
+                    <h2 class="font-display font-extrabold text-xl text-slate-900 mt-1.5">Vokasi Food Hunt!</h2>
+                    <p class="text-xs text-slate-700 mt-0.5">Selesaikan misi eksplorasi & review asli di Kantin Vokasi UI.</p>
+
+                    <div class="mt-3.5">
+                        <div class="flex items-center justify-between text-xs font-bold text-slate-800 mb-1.5">
+                            <span>Your Progress:</span>
+                            <span id="challengeOverallText" class="text-slate-700">0 / 3 Missions</span>
+                        </div>
+                        <div class="relative h-4 w-full bg-kr-progress-track rounded-full p-0.5 flex items-center shadow-inner">
+                            <div id="challengeOverallFill" class="h-full bg-kr-greenDark rounded-full transition-all duration-500" style="width: 8%;"></div>
+                            <div id="challengeAppleMarker" class="absolute -top-2 transition-all duration-500" style="left: calc(8% - 10px);">
+                                <svg width="22" height="24" viewBox="0 0 24 26" fill="none">
+                                    <path d="M12 6C12 3 14.5 1.5 16.5 2C16 4.5 14 6 12 6Z" fill="#6E9926"/>
+                                    <path d="M12 6.5C8.5 5 4 7.5 4 13C4 18.5 8 24 12 24C16 24 20 18.5 20 13C20 7.5 15.5 5 12 6.5Z" fill="#E63946"/>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p class="mt-3 text-[11px] font-semibold text-slate-700">
+                        Reward: <span class="text-kr-coral font-extrabold italic">Food Explorer Badges!</span>
+                    </p>
+                </div>
+
+                <!-- Your Missions List -->
+                <div>
+                    <h3 class="font-display font-extrabold text-base text-slate-900 mb-2.5">Your Missions</h3>
+                    <div id="missionsContainer" class="bg-kr-sky rounded-3xl p-3 space-y-2.5 shadow-xs border border-white/50">
+                        <!-- Rendered via JS -->
+                    </div>
+                </div>
+
+                <!-- Your Achievements -->
+                <div>
+                    <h3 class="font-display font-extrabold text-base text-slate-900 mb-2.5">Your Achievements</h3>
+                    <div id="achievementsGrid" class="grid grid-cols-3 gap-2.5">
+                        <!-- Rendered via JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             VIEW 4: FOOD ROULETTE (SUB-VIEW DARI HOMEPAGE)
+        ========================================================== -->
+        <section id="view-roulette" class="view-section hidden flex-1 flex flex-col">
+            <!-- Top Sky Blue Header -->
+            <header class="bg-kr-sky px-5 pt-6 pb-5 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <button onclick="switchTab('home')" class="p-2 rounded-full bg-white/70 hover:bg-white text-slate-800 transition-colors" aria-label="Kembali">
+                        <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                    </button>
+                    <h1 class="font-display font-extrabold text-[26px] leading-[1.08] tracking-tight text-kr-coral">
+                        Food<br>Roulette
+                    </h1>
+                </div>
+                <button onclick="openNotifications()" class="relative p-2.5 rounded-full hover:bg-white/40 transition-colors">
+                    <i data-lucide="bell" class="w-7 h-7 text-slate-800 fill-slate-800"></i>
+                </button>
+            </header>
+
+            <div class="px-5 pt-5 flex-1 flex flex-col pb-6">
+                <!-- Banner Card -->
+                <div class="bg-kr-sky rounded-3xl p-4 text-center shadow-xs border border-white/50">
+                    <h2 class="font-display font-extrabold text-base text-slate-900">Can’t Decide What to Eat?</h2>
+                    <p class="text-xs text-slate-700 mt-0.5">Let Kelana Rasa decide for you!</p>
+                </div>
+
+                <!-- Step 1: Choose Food Category -->
+                <div class="mt-4">
+                    <label class="block font-display font-extrabold text-sm text-slate-900 mb-2">
+                        1. Choose Your Food Category
+                    </label>
+                    <div id="rouletteCategoryPills" class="flex items-center gap-2 flex-wrap">
+                        <!-- Rendered via JS -->
+                    </div>
+                </div>
+
+                <!-- Step 2: Set Your Budget (Kelipatan Rp5.000) -->
+                <div class="mt-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="font-display font-extrabold text-sm text-slate-900">
+                            2. Set Your Budget
+                        </label>
+                        <span id="rouletteBudgetLabel" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-white text-kr-coral border border-kr-coral/30">
+                            Unlimited
+                        </span>
+                    </div>
+                    <input
+                        type="range"
+                        id="rouletteBudgetSlider"
+                        min="5000"
+                        max="55000"
+                        step="5000"
+                        value="55000"
+                        class="kr-slider"
+                    >
+                    <div class="flex items-center justify-between text-xs font-bold text-slate-800 mt-1.5">
+                        <span>Rp5.000</span>
+                        <span>Rp50.000</span>
+                    </div>
+                    <p class="text-[11px] text-slate-700 mt-1">
+                        Optional – Geser ke paling kanan untuk Unlimited (tanpa batas harga).
+                    </p>
+                </div>
+
+                <!-- Center Coral Circle ("Let's Play!") -->
+                <div class="my-auto py-6 flex flex-col items-center justify-center">
+                    <div id="rouletteCircle" onclick="spinFoodRoulette()" class="w-56 h-56 rounded-full bg-kr-coral-grad shadow-xl flex flex-col items-center justify-center p-6 text-center cursor-pointer select-none transition-transform active:scale-95 border-4 border-white/40">
+                        <div id="rouletteCircleContent">
+                            <span class="font-display font-extrabold text-3xl text-white leading-tight block">
+                                Let’s<br>Play!
+                            </span>
+                            <span class="text-[11px] text-white/90 font-medium mt-1.5 block">
+                                Tap or click Start
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Result Action Buttons (Shown after spin) -->
+                    <div id="rouletteResultActions" class="hidden mt-4 flex items-center gap-2.5">
+                        <button id="rouletteDetailBtn" class="bg-white hover:bg-slate-50 text-slate-900 font-bold text-xs px-4 py-2.5 rounded-full border border-slate-300 shadow-xs">
+                            Lihat Menu & Review
+                        </button>
+                    </div>
+
+                    <!-- Start Roulette Green Button -->
+                    <button id="startRouletteBtn" onclick="spinFoodRoulette()" class="mt-5 bg-kr-green-grad hover:opacity-95 text-white font-display font-extrabold text-base px-10 py-3 rounded-full shadow-md active:scale-95 transition-all">
+                        Start Roulette
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             VIEW 5: MY PROFILE
+        ========================================================== -->
+        <section id="view-profile" class="view-section hidden flex-1 flex flex-col">
+            <!-- Top Sky Blue Header -->
+            <header class="bg-kr-sky px-5 pt-6 pb-5 flex items-center justify-between">
+                <h1 class="font-display font-extrabold text-[28px] leading-[1.08] tracking-tight text-kr-coral">
+                    My<br>Profile
+                </h1>
+                <button onclick="openNotifications()" class="relative p-2.5 rounded-full hover:bg-white/40 transition-colors">
+                    <i data-lucide="bell" class="w-7 h-7 text-slate-800 fill-slate-800"></i>
+                </button>
+            </header>
+
+            <div class="px-5 pt-5 space-y-5 flex-1 pb-6">
+                <!-- User Card -->
+                <div class="bg-kr-sky rounded-3xl p-5 text-center shadow-xs border border-white/50">
+                    <div class="w-16 h-16 rounded-full bg-kr-coral-grad mx-auto flex items-center justify-center shadow-sm border-2 border-white">
+                        <i data-lucide="user" class="w-9 h-9 text-kr-green fill-kr-green"></i>
+                    </div>
+                    <h2 id="profileUserName" class="font-display font-extrabold text-lg text-slate-900 mt-2.5">Hi, Foodie Vokasi!</h2>
+                    <p id="profileUserBio" class="text-xs text-slate-600">Mahasiswa Vokasi UI • Pemburu Kuliner Kanvok</p>
+                    <button onclick="openEditProfileModal()" class="mt-2.5 bg-white hover:bg-slate-50 text-slate-800 text-xs font-bold px-5 py-1.5 rounded-full border border-slate-300 shadow-2xs transition-colors">
+                        Edit Profile
+                    </button>
+                </div>
+
+                <!-- Your Food Stats -->
+                <div>
+                    <h3 class="font-display font-extrabold text-base text-slate-900 mb-2.5">Your Food Stats</h3>
+                    <div class="grid grid-cols-3 gap-2 text-center">
+                        <div class="py-1">
+                            <div id="statFavorites" class="font-display font-extrabold text-2xl text-kr-coral">00</div>
+                            <div class="text-xs font-bold text-slate-800">Favorites</div>
+                        </div>
+                        <div class="py-1">
+                            <div id="statReviews" class="font-display font-extrabold text-2xl text-kr-coral">00</div>
+                            <div class="text-xs font-bold text-slate-800">Reviews</div>
+                        </div>
+                        <div class="py-1">
+                            <div id="statMissions" class="font-display font-extrabold text-2xl text-kr-coral">00</div>
+                            <div class="text-xs font-bold text-slate-800">Missions</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- My Activities -->
+                <div>
+                    <h3 class="font-display font-extrabold text-base text-slate-900 mb-2.5">My Activities</h3>
+                    <div class="bg-kr-sky rounded-3xl p-3 space-y-2.5 shadow-xs border border-white/50">
+                        <button onclick="openActivityDrawer('favorites')" class="w-full bg-white hover:bg-slate-50 rounded-2xl p-3.5 flex items-center justify-between text-left shadow-2xs transition-colors">
+                            <div class="flex items-center gap-3">
+                                <i data-lucide="heart" class="w-6 h-6 text-pink-400 fill-pink-400 shrink-0"></i>
+                                <div>
+                                    <div class="font-display font-extrabold text-sm text-slate-900">My Favorites</div>
+                                    <div class="text-[11px] text-slate-500">Your saved food menus</div>
+                                </div>
+                            </div>
+                            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-700"></i>
+                        </button>
+
+                        <button onclick="openActivityDrawer('reviews')" class="w-full bg-white hover:bg-slate-50 rounded-2xl p-3.5 flex items-center justify-between text-left shadow-2xs transition-colors">
+                            <div class="flex items-center gap-3">
+                                <i data-lucide="star" class="w-6 h-6 text-amber-400 fill-amber-400 shrink-0"></i>
+                                <div>
+                                    <div class="font-display font-extrabold text-sm text-slate-900">My Reviews</div>
+                                    <div class="text-[11px] text-slate-500">Your ratings and reviews</div>
+                                </div>
+                            </div>
+                            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-700"></i>
+                        </button>
+
+                        <button onclick="openActivityDrawer('achievements')" class="w-full bg-white hover:bg-slate-50 rounded-2xl p-3.5 flex items-center justify-between text-left shadow-2xs transition-colors">
+                            <div class="flex items-center gap-3">
+                                <i data-lucide="award" class="w-6 h-6 text-stone-400 fill-stone-400 shrink-0"></i>
+                                <div>
+                                    <div class="font-display font-extrabold text-sm text-slate-900">My Achievements</div>
+                                    <div class="text-[11px] text-slate-500">Your earned badges</div>
+                                </div>
+                            </div>
+                            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-700"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Settings & Help -->
+                <div class="space-y-3 pt-1">
+                    <button onclick="openSettingsModal()" class="flex items-center gap-2.5 text-slate-900 hover:text-kr-coral font-display font-extrabold text-base transition-colors">
+                        <i data-lucide="settings" class="w-5 h-5"></i>
+                        <span>Settings</span>
+                    </button>
+                    <button onclick="openHelpModal()" class="flex items-center gap-2.5 text-slate-900 hover:text-kr-coral font-display font-extrabold text-base transition-colors">
+                        <i data-lucide="help-circle" class="w-5 h-5"></i>
+                        <span>Help & Information</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             BOTTOM NAVIGATION BAR (4 IKON UTAMA TANPA IKON %)
+        ========================================================== -->
+        <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] bg-kr-sky border-t border-white/60 px-6 py-3 flex items-center justify-around z-40 shadow-[0_-4px_16px_rgba(0,0,0,0.06)]">
+            <button onclick="switchTab('home')" data-nav="home" class="nav-btn p-2 rounded-2xl transition-transform active:scale-90" aria-label="Home">
+                <i data-lucide="home" class="w-7 h-7"></i>
+            </button>
+            <button onclick="switchTab('search')" data-nav="search" class="nav-btn p-2 rounded-2xl transition-transform active:scale-90" aria-label="Explore Menu">
+                <i data-lucide="utensils" class="w-7 h-7"></i>
+            </button>
+            <button onclick="switchTab('challenge')" data-nav="challenge" class="nav-btn p-2 rounded-2xl transition-transform active:scale-90" aria-label="Weekly Challenge">
+                <i data-lucide="trophy" class="w-7 h-7"></i>
+            </button>
+            <button onclick="switchTab('profile')" data-nav="profile" class="nav-btn p-2 rounded-2xl transition-transform active:scale-90" aria-label="Profile">
+                <i data-lucide="user" class="w-7 h-7"></i>
+            </button>
+        </nav>
+
+        <!-- =========================================================
+             MODAL: DETAIL TENANT & DAFTAR MENU LENGKAP
+        ========================================================== -->
+        <div id="tenantModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-xs" onclick="closeModalOnBackdrop(event, 'tenantModal')">
+            <div class="bg-kr-yellow w-full max-w-[430px] max-h-[88vh] rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden shadow-2xl border border-white/60">
+                <div class="bg-kr-sky px-5 py-4 flex items-start justify-between gap-3">
+                    <div>
+                        <span class="inline-block px-2.5 py-0.5 rounded-full bg-white text-kr-coral text-[10px] font-extrabold uppercase tracking-wider mb-1">
+                            Kantin Vokasi UI
+                        </span>
+                        <h3 id="modalTenantName" class="font-display font-extrabold text-xl text-slate-900">Nama Tenant</h3>
+                        <p id="modalTenantMeta" class="text-xs text-slate-600 mt-0.5">Kategori menu tersedia</p>
+                    </div>
+                    <button onclick="closeModal('tenantModal')" class="p-2 rounded-full bg-white/80 hover:bg-white text-slate-800">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <!-- Category Filter Inside Tenant Modal -->
+                <div id="modalTenantTabs" class="px-5 pt-3 pb-2 flex items-center gap-2 overflow-x-auto no-scrollbar">
+                    <!-- Rendered dynamically -->
+                </div>
+
+                <!-- Menu Items List -->
+                <div id="modalTenantMenuList" class="px-5 py-3 overflow-y-auto space-y-2.5 flex-1">
+                    <!-- Rendered dynamically -->
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             MODAL: DETAIL MENU & FORM REVIEW (VERIFIKASI MISI!)
+        ========================================================== -->
+        <div id="menuDetailModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-xs" onclick="closeModalOnBackdrop(event, 'menuDetailModal')">
+            <div class="bg-kr-yellow w-full max-w-[430px] max-h-[90vh] rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden shadow-2xl border border-white/60">
+                <div class="bg-kr-sky px-5 py-4 flex items-center justify-between">
+                    <span class="font-display font-extrabold text-sm text-kr-coral">Detail Menu & Ulasan</span>
+                    <button onclick="closeModal('menuDetailModal')" class="p-1.5 rounded-full bg-white/80 hover:bg-white text-slate-800">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <div id="menuDetailBody" class="p-5 overflow-y-auto space-y-4 flex-1">
+                    <!-- Rendered dynamically -->
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             MODAL: GENERAL DRAWER (ACTIVITIES / SETTINGS / HELP / NOTIF)
+        ========================================================== -->
+        <div id="infoModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-xs" onclick="closeModalOnBackdrop(event, 'infoModal')">
+            <div class="bg-kr-yellow w-full max-w-[430px] max-h-[85vh] rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden shadow-2xl border border-white/60">
+                <div class="bg-kr-sky px-5 py-4 flex items-center justify-between">
+                    <h3 id="infoModalTitle" class="font-display font-extrabold text-lg text-kr-coral">Judul</h3>
+                    <button onclick="closeModal('infoModal')" class="p-1.5 rounded-full bg-white/80 hover:bg-white text-slate-800">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                <div id="infoModalBody" class="p-5 overflow-y-auto space-y-3 flex-1">
+                    <!-- Rendered dynamically -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast Notification (Pengganti alert()) -->
+        <div id="toastBox" class="fixed top-5 left-1/2 -translate-x-1/2 z-[60] hidden max-w-[380px] w-[90%] bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 border border-white/10">
+            <span class="w-2 h-2 rounded-full bg-kr-green shrink-0"></span>
+            <span id="toastText">Notifikasi</span>
+        </div>
+
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. DATABASE ASLI KANTIN VOKASI UI (16 TENANT & SELURUH MENU RIIL)
+        //    Catatan: Harga yang tidak tercantum di menu ditulis null dan tampil "-"
+        // =========================================================================
+        const rawTenantsData = [
+            {
+                id: 'tens-coffee',
+                name: 'Tens Coffee',
+                isPopularTenant: true,
+                note: 'Coffee, Non-Coffee, Thai Tea, Toku Matcha Series, Tenseliter (1L), dan aneka dessert.',
+                menus: [
+                    // Coffee (R / L)
+                    { name: 'Americano (R)', category: 'Drinks', price: 12000, popular: false },
+                    { name: 'Americano (L)', category: 'Drinks', price: 18000, popular: false },
+                    { name: 'Cafe Latte (R)', category: 'Drinks', price: 12000, popular: false },
+                    { name: 'Cafe Latte (L)', category: 'Drinks', price: 18000, popular: false },
+                    { name: 'Aren Latte (R)', category: 'Drinks', price: 15000, popular: true },
+                    { name: 'Aren Latte (L)', category: 'Drinks', price: 22000, popular: false },
+                    { name: 'Caramel Latte (R)', category: 'Drinks', price: 18000, popular: false },
+                    { name: 'Caramel Latte (L)', category: 'Drinks', price: 25000, popular: false },
+                    { name: 'Sea Salt Butterscotch Latte (R)', category: 'Drinks', price: 20000, popular: true },
+                    { name: 'Sea Salt Butterscotch Latte (L)', category: 'Drinks', price: 28000, popular: false },
+                    { name: 'Caramel Macchiatto (R)', category: 'Drinks', price: 20000, popular: false },
+                    { name: 'Caramel Macchiatto (L)', category: 'Drinks', price: 28000, popular: false },
+                    { name: 'Aren Oat Latte (R)', category: 'Drinks', price: 22000, popular: false },
+                    { name: 'Aren Oat Latte (L)', category: 'Drinks', price: 30000, popular: false },
+                    { name: 'Hazelnut Oat Latte (R)', category: 'Drinks', price: 22000, popular: false },
+                    { name: 'Hazelnut Oat Latte (L)', category: 'Drinks', price: 30000, popular: false },
+                    { name: 'Spanish Latte (R)', category: 'Drinks', price: 20000, popular: false },
+                    { name: 'Spanish Latte (L)', category: 'Drinks', price: 28000, popular: false },
+                    // Non-Coffee (R / L)
+                    { name: 'Lychee Tea (R)', category: 'Drinks', price: 15000, popular: false },
+                    { name: 'Lychee Tea (L)', category: 'Drinks', price: 18000, popular: false },
+                    { name: 'Sparkling Blue (R)', category: 'Drinks', price: 15000, popular: false },
+                    { name: 'Sparkling Blue (L)', category: 'Drinks', price: 18000, popular: false },
+                    { name: 'Taro Latte (R)', category: 'Drinks', price: 15000, popular: false },
+                    { name: 'Taro Latte (L)', category: 'Drinks', price: 18000, popular: false },
+                    { name: 'Charcoal Latte (R)', category: 'Drinks', price: 18000, popular: false },
+                    { name: 'Charcoal Latte (L)', category: 'Drinks', price: 22000, popular: false },
+                    { name: 'Choco Latte (R)', category: 'Drinks', price: 18000, popular: false },
+                    { name: 'Choco Latte (L)', category: 'Drinks', price: 22000, popular: false },
+                    // Thai Tea (R / L)
+                    { name: 'Thai Tea Original (R)', category: 'Drinks', price: 20000, popular: false },
+                    { name: 'Thai Tea Original (L)', category: 'Drinks', price: 30000, popular: false },
+                    { name: 'Thai Tea Creamcheese (R)', category: 'Drinks', price: 25000, popular: false },
+                    { name: 'Thai Tea Creamcheese (L)', category: 'Drinks', price: 37000, popular: false },
+                    { name: 'Thai Tea Pistachio Creamcheese (R)', category: 'Drinks', price: 27000, popular: false },
+                    { name: 'Thai Tea Pistachio Creamcheese (L)', category: 'Drinks', price: 40000, popular: false },
+                    // Matcha Reguler (R / L)
+                    { name: 'Matcha Latte (R)', category: 'Drinks', price: 25000, popular: false },
+                    { name: 'Matcha Latte (L)', category: 'Drinks', price: 33000, popular: false },
+                    { name: 'Hazelnut Matcha (R)', category: 'Drinks', price: 26000, popular: false },
+                    { name: 'Hazelnut Matcha (L)', category: 'Drinks', price: 35000, popular: false },
+                    { name: 'Creamy Buttersalt Matcha (R)', category: 'Drinks', price: 28000, popular: false },
+                    { name: 'Creamy Buttersalt Matcha (L)', category: 'Drinks', price: 36000, popular: false },
+                    { name: 'Creamy Pistachio Matcha (R)', category: 'Drinks', price: 28000, popular: false },
+                    { name: 'Creamy Pistachio Matcha (L)', category: 'Drinks', price: 36000, popular: false },
+                    // Toku Matcha by Tens Coffee
+                    { name: 'Usucha (Premium / Ceremonial)', category: 'Drinks', price: 13000, priceMax: 20000, popular: false },
+                    { name: 'Pure Matcha Latte (Premium / Ceremonial)', category: 'Drinks', price: 20000, priceMax: 27000, popular: false },
+                    { name: 'Pure Matcha Oat Latte (Premium / Ceremonial)', category: 'Drinks', price: 25000, priceMax: 32000, popular: false },
+                    { name: 'Corn Milk Ceremonial Matcha Latte', category: 'Drinks', price: 37000, popular: false },
+                    { name: 'Ube Corn Milk Ceremonial Matcha Latte', category: 'Drinks', price: 45000, popular: false },
+                    { name: 'Ube Ceremonial Matcha', category: 'Drinks', price: 37000, popular: false },
+                    { name: 'Marsmellow Matcha Latte', category: 'Drinks', price: 37000, popular: false },
+                    { name: 'Macadamia Matcha Latte', category: 'Drinks', price: 27000, popular: false },
+                    { name: 'Strawberry Creamcheese Matcha Latte', category: 'Drinks', price: 25000, popular: false },
+                    { name: 'Pistachio Creamcheese Matcha Latte', category: 'Drinks', price: 25000, popular: false },
+                    { name: 'Sweet Matcha Latte', category: 'Drinks', price: 18000, popular: false },
+                    { name: 'Butterscotch Matcha', category: 'Drinks', price: 20000, popular: false },
+                    { name: 'Caramel Matcha Latte', category: 'Drinks', price: 20000, popular: false },
+                    { name: 'Hazelnut Matcha Latte', category: 'Drinks', price: 20000, popular: false },
+                    // Tenseliter (1 Liter)
+                    { name: 'Tenseliter Aren Latte (1L)', category: 'Drinks', price: 84000, popular: false },
+                    { name: 'Tenseliter Cafe Latte (1L)', category: 'Drinks', price: 84000, popular: false },
+                    { name: 'Tenseliter Americano (1L)', category: 'Drinks', price: 84000, popular: false },
+                    { name: 'Tenseliter Sea Salt Butterscotch (1L)', category: 'Drinks', price: 130000, popular: false },
+                    { name: 'Tenseliter Taro Latte (1L)', category: 'Drinks', price: 90000, popular: false },
+                    { name: 'Tenseliter Charcoal Latte (1L)', category: 'Drinks', price: 108000, popular: false },
+                    // Snacks
+                    { name: 'Es Krim Karambol Original (R)', category: 'Snacks', price: 14000, popular: true },
+                    { name: 'Es Krim Karambol Original (L)', category: 'Snacks', price: 20000, popular: false },
+                    { name: 'Es Krim Choco Karambol (R)', category: 'Snacks', price: 20000, popular: false },
+                    { name: 'Es Krim Choco Karambol (L)', category: 'Snacks', price: 25000, popular: false },
+                    { name: 'Dubai Chewy Cookie', category: 'Snacks', price: 27000, popular: true },
+                    { name: 'Brownies Cheesecake (R)', category: 'Snacks', price: 20000, popular: false },
+                    { name: 'Brownies Matcha (R)', category: 'Snacks', price: 27000, popular: false }
+                ]
+            },
+            {
+                id: 'ayam-penyet-bang-ropie',
+                name: 'Ayam Penyet Bang Ropie',
+                isPopularTenant: true,
+                note: 'Spesialis penyetan ayam, lele, bebek, dan aneka nasi.',
+                menus: [
+                    { name: 'Ayam Bawang Putih + Nasi', category: 'Main Course', price: 18000, popular: true },
+                    { name: 'Telur Dadar Krispy + Nasi', category: 'Main Course', price: 13000, popular: false },
+                    { name: 'Ayam Penyet Sambal Merah + Nasi', category: 'Main Course', price: null, popular: true },
+                    { name: 'Ayam Penyet Sambal Hijau + Nasi', category: 'Main Course', price: null, popular: false },
+                    { name: 'Ayam Bakar Kalasan + Nasi', category: 'Main Course', price: null, popular: false },
+                    { name: 'Ayam Sambal Rendang + Nasi', category: 'Main Course', price: null, popular: false },
+                    { name: 'Ayam Kremes + Nasi', category: 'Main Course', price: null, popular: false },
+                    { name: 'Lele Penyet + Nasi', category: 'Main Course', price: null, popular: false },
+                    { name: 'Bebek Penyet + Nasi', category: 'Main Course', price: null, popular: false },
+                    { name: 'Nasi Uduk', category: 'Main Course', price: null, popular: false },
+                    { name: 'Gado-Gado', category: 'Main Course', price: null, popular: false },
+                    { name: 'Ketoprak', category: 'Main Course', price: null, popular: false }
+                ]
+            },
+            {
+                id: 'kebuli-by-de-bungkus',
+                name: 'Kebuli by De Bungkus',
+                isPopularTenant: true,
+                note: 'Nasi kebuli rempah & sate ayam/taichan berbagai porsi.',
+                menus: [
+                    { name: 'Nasi Kebuli Original', category: 'Main Course', price: 10000, popular: true },
+                    { name: 'Nasi Kebuli Telur Dadar', category: 'Main Course', price: 13000, popular: false },
+                    { name: 'Nasi Kebuli Telur Ceplok', category: 'Main Course', price: 13000, popular: false },
+                    { name: 'Nasi Kebuli + Sate Ayam 3 Tusuk', category: 'Main Course', price: 16000, popular: true },
+                    { name: 'Nasi Kebuli + Sate Ayam 5 Tusuk', category: 'Main Course', price: 19000, popular: false },
+                    { name: 'Nasi Kebuli + Sate Ayam 10 Tusuk', category: 'Main Course', price: 30000, popular: false },
+                    { name: 'Nasi Kebuli + Sate Ayam 5 Tusuk + Telur Ceplok', category: 'Main Course', price: 25000, popular: false },
+                    { name: 'Nasi Kebuli + Sate Ayam 10 Tusuk + Telur Ceplok', category: 'Main Course', price: 35000, popular: false },
+                    { name: 'Nasi Kebuli + Sate Taichan 3 Tusuk', category: 'Main Course', price: 16000, popular: false },
+                    { name: 'Nasi Kebuli + Sate Taichan 5 Tusuk', category: 'Main Course', price: 19000, popular: false },
+                    { name: 'Nasi Kebuli + Sate Taichan 10 Tusuk', category: 'Main Course', price: 30000, popular: false },
+                    { name: 'Nasi Kebuli + Sate Taichan 5 Tusuk + Telur Ceplok', category: 'Main Course', price: 25000, popular: false },
+                    { name: 'Nasi Putih + Sate Ayam 3 Tusuk', category: 'Main Course', price: 13000, popular: false },
+                    { name: 'Nasi Putih + Sate Ayam 5 Tusuk', category: 'Main Course', price: 15000, popular: false },
+                    { name: 'Nasi Putih + Sate Ayam 10 Tusuk', category: 'Main Course', price: 25000, popular: false },
+                    { name: 'Nasi Putih + Sate Ayam 5 Tusuk + Telur Ceplok', category: 'Main Course', price: 20000, popular: false },
+                    { name: 'Nasi Putih + Sate Ayam 10 Tusuk + Telur Ceplok', category: 'Main Course', price: 30000, popular: false },
+                    { name: 'Nasi Putih + Sate Taichan 3 Tusuk', category: 'Main Course', price: 13000, popular: false },
+                    { name: 'Nasi Putih + Sate Taichan 5 Tusuk', category: 'Main Course', price: 15000, popular: false },
+                    { name: 'Nasi Putih + Sate Taichan 10 Tusuk', category: 'Main Course', price: 25000, popular: false },
+                    { name: 'Nasi Putih + Sate Taichan 5 Tusuk + Telur Ceplok', category: 'Main Course', price: 20000, popular: false },
+                    { name: 'Sate Ayam Bumbu Kacang 1/2 Porsi', category: 'Main Course', price: 10000, popular: false },
+                    { name: 'Sate Ayam Bumbu Kacang 1 Porsi (10 Tusuk)', category: 'Main Course', price: 20000, popular: false },
+                    { name: 'Sate Taichan 1/2 Porsi', category: 'Main Course', price: 10000, popular: false },
+                    { name: 'Sate Taichan 1 Porsi (10 Tusuk)', category: 'Main Course', price: 20000, popular: false }
+                ]
+            },
+            {
+                id: 'nasi-goreng-88',
+                name: 'Nasi Goreng 88',
+                isPopularTenant: false,
+                note: 'Aneka nasi goreng, mie jawa, kwetiau, dan bihun.',
+                menus: [
+                    { name: 'Nasi Goreng Polos', category: 'Main Course', price: 15000, popular: false },
+                    { name: 'Nasi Goreng Ayam', category: 'Main Course', price: 17000, popular: false },
+                    { name: 'Nasi Goreng Sosis', category: 'Main Course', price: 17000, popular: false },
+                    { name: 'Nasi Goreng Baso', category: 'Main Course', price: 17000, popular: false },
+                    { name: 'Nasi Goreng Teri', category: 'Main Course', price: 17000, popular: false },
+                    { name: 'Nasi Goreng Kornet', category: 'Main Course', price: 17000, popular: false },
+                    { name: 'Nasi Goreng Gila', category: 'Main Course', price: 22000, popular: true },
+                    { name: 'Nasi Goreng Spesial', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Nasi Goreng Seafood', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Nasi Goreng Spesial + Keju', category: 'Main Course', price: 25000, popular: false },
+                    { name: 'Nasi Gila', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Magelangan Spesial', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Mie Nasi Telur', category: 'Main Course', price: 17000, popular: false },
+                    { name: 'Kwetiau Nasi Telur', category: 'Main Course', price: 17000, popular: false },
+                    { name: 'Kwetiau Goreng', category: 'Main Course', price: 17000, popular: false },
+                    { name: 'Kwetiau Rebus', category: 'Main Course', price: 17000, popular: false },
+                    { name: 'Kwetiau Seafood', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Mie Jawa Goreng', category: 'Main Course', price: 17000, popular: false },
+                    { name: 'Mie Jawa Rebus', category: 'Main Course', price: 17000, popular: false },
+                    { name: 'Mie Jawa Seafood', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Bihun Goreng', category: 'Main Course', price: 17000, popular: false },
+                    { name: 'Bihun Rebus', category: 'Main Course', price: 17000, popular: false },
+                    { name: 'Omlet Mie + Nasi', category: 'Main Course', price: 22000, popular: false }
+                ]
+            },
+            {
+                id: 'kantin-bu-eny',
+                name: 'Kantin Bu Eny',
+                isPopularTenant: true,
+                note: 'Soto, masakan rumahan/warteg, rujak, Lumpia Beef Lumer, dan Lumpia Ubi Lumer.',
+                menus: [
+                    { name: 'Soto Ayam', category: 'Main Course', price: 17000, popular: false },
+                    { name: 'Soto Betawi', category: 'Main Course', price: 25000, popular: false },
+                    { name: 'Nasi Sayur', category: 'Main Course', price: null, popular: false },
+                    { name: 'Lontong Sayur', category: 'Main Course', price: null, popular: false },
+                    { name: 'Pecel Madiun', category: 'Main Course', price: null, popular: false },
+                    { name: 'Aneka Lauk Prasmanan / Warteg', category: 'Main Course', price: null, popular: false },
+                    { name: 'Lumpia Beef Lumer - Ori', category: 'Snacks', price: 10000, popular: true },
+                    { name: 'Lumpia Ubi Lumer', category: 'Snacks', price: 2000, popular: false },
+                    { name: 'Extra Keju Slice (Lumpia Beef Lumer)', category: 'Snacks', price: 3000, popular: false },
+                    { name: 'Extra Telor Ceplok (Lumpia Beef Lumer)', category: 'Snacks', price: 4000, popular: false },
+                    { name: 'Extra Beef Patty (Lumpia Beef Lumer)', category: 'Snacks', price: 5000, popular: false },
+                    { name: 'Rujak Buah', category: 'Snacks', price: null, popular: false },
+                    { name: 'Rujak Serut + Ice Cream', category: 'Snacks', price: null, popular: false }
+                ]
+            },
+            {
+                id: 'imperial-kitchen',
+                name: 'Imperial Kitchen',
+                isPopularTenant: false,
+                note: 'Semua menu utama sudah termasuk nasi. Pilihan Chinese food & Indomie lengkap.',
+                menus: [
+                    { name: 'Paket Ayam Goreng + Kangkung + Nasi', category: 'Main Course', price: 20000, popular: true },
+                    { name: 'Ayam Geprek D\'Nampol', category: 'Main Course', price: 20000, popular: false },
+                    { name: 'Ayam Goreng Mentega', category: 'Main Course', price: 20000, popular: false },
+                    { name: 'Ayam Saos Singapur', category: 'Main Course', price: 20000, popular: false },
+                    { name: 'Ayam Black Paper', category: 'Main Course', price: 20000, popular: false },
+                    { name: 'Ayam Saos Tiram', category: 'Main Course', price: 20000, popular: false },
+                    { name: 'Ayam Nampol', category: 'Main Course', price: 20000, popular: false },
+                    { name: 'Ayam Asam Manis', category: 'Main Course', price: 20000, popular: false },
+                    { name: 'Ayam Saos Padang', category: 'Main Course', price: 20000, popular: false },
+                    { name: 'Ayam Saos Rica-rica', category: 'Main Course', price: 20000, popular: false },
+                    { name: 'Ayam Mercon', category: 'Main Course', price: 20000, popular: false },
+                    { name: 'Kungfau Chicken', category: 'Main Course', price: 20000, popular: false },
+                    { name: 'Chicken Wings', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Chicken Sezhuan', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Chicken Mayonese', category: 'Main Course', price: 20000, popular: false },
+                    { name: 'Chicken Steak', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Udang Goreng Telor Asin', category: 'Main Course', price: 23000, popular: false },
+                    { name: 'Udang Lada Hitam', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Udang Rica-rica/Mercon', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Udang Asam Manis', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Udang Saos Padang', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Udang Saos Singapur', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Udang Saos Tiram', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Udang Mayonese', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Udang Saos Inggris', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Cumi Goreng Telor Asin', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Cumi Lada Hitam', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Cumi Rica-rica/Mercon', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Cumi Asam Manis', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Cumi Saos Padang', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Cumi Saos Singapur', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Cumi Saos Tiram', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Cumi Mayonese', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Cumi Saos Inggris', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Beef Steak', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Sapi Sezhuan', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Sapi Lada Hitam', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Sapi Saos Tiram', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Sapi Saos Singapur', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Sapi Saos Rica-rica', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Sapi Saos Padang', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Nila Bakar Madu', category: 'Main Course', price: 25000, popular: false },
+                    { name: 'Nila Rica-rica', category: 'Main Course', price: 25000, popular: false },
+                    { name: 'Nila Lada Hitam', category: 'Main Course', price: 25000, popular: false },
+                    { name: 'Nila Goreng Kriuk', category: 'Main Course', price: 25000, popular: false },
+                    { name: 'Nila Judes Merah/Hijau', category: 'Main Course', price: 25000, popular: false },
+                    { name: 'Nila Saos Padang', category: 'Main Course', price: 25000, popular: false },
+                    { name: 'Bawal Bakar Madu', category: 'Main Course', price: 25000, popular: false },
+                    { name: 'Bawal Rica-rica', category: 'Main Course', price: 25000, popular: false },
+                    { name: 'Bawal Lada Hitam', category: 'Main Course', price: 25000, popular: false },
+                    { name: 'Bawal Goreng Kriuk', category: 'Main Course', price: 25000, popular: false },
+                    { name: 'Bawal Judes Merah/Hijau', category: 'Main Course', price: 25000, popular: false },
+                    { name: 'Bawal Saos Padang', category: 'Main Course', price: 25000, popular: false },
+                    { name: 'Mie Hot Plate Rica-rica', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Mie Hot Plate Saos Padang', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Mie Hot Plate Blackpaper', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Mie Hot Plate Seafood/Sapi', category: 'Main Course', price: 25000, popular: false },
+                    { name: 'Sapo Tahu Ayam', category: 'Main Course', price: 25000, popular: false },
+                    { name: 'Sapo Tahu Seafood', category: 'Main Course', price: 27000, popular: false },
+                    { name: 'Sapo Tahu Sapi', category: 'Main Course', price: 27000, popular: false },
+                    { name: 'Capcay Ayam', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Capcay Seafood/Sapi', category: 'Main Course', price: 23000, popular: false },
+                    { name: 'Tofu Saos Tiram', category: 'Main Course', price: 20000, popular: false },
+                    { name: 'Tofu Saos Padang', category: 'Main Course', price: 20000, popular: false },
+                    { name: 'Tofu Saos Mercon', category: 'Main Course', price: 20000, popular: false },
+                    { name: 'Sup Ayam', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Sup Sapi/Seafood', category: 'Main Course', price: 23000, popular: false },
+                    { name: 'Sup Asparagus', category: 'Main Course', price: 20000, popular: false },
+                    { name: 'Sup Ikan', category: 'Main Course', price: 20000, popular: false },
+                    { name: 'Muntahu Ayam', category: 'Main Course', price: 20000, popular: false },
+                    { name: 'Muntahu Seafood', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Muntahu Sapi', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Ifu Mie Seafood', category: 'Main Course', price: 23000, popular: false },
+                    { name: 'Ifu Mie Ayam', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Ifu Mie Sapi', category: 'Main Course', price: 23000, popular: false },
+                    { name: 'Fuyunghai', category: 'Main Course', price: 23000, popular: false },
+                    { name: 'Cah Kangkung Ayam', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Cah Kangkung Seafood/Sapi', category: 'Main Course', price: 23000, popular: false },
+                    { name: 'Cah Brokoli Ayam', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Cah Brokoli Seafood/Sapi', category: 'Main Course', price: 23000, popular: false },
+                    { name: 'Indomie Polos', category: 'Main Course', price: 8000, popular: false },
+                    { name: 'Indomie Telur', category: 'Main Course', price: 15000, popular: false },
+                    { name: 'Indomie Gacoan', category: 'Main Course', price: 16000, popular: false },
+                    { name: 'Indomie Telor Sosis/Keju', category: 'Main Course', price: 20000, popular: false },
+                    { name: 'Indomie Kocok Seafood', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Indomie Kocok Ayam', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Internet (Indomie Telur Kornet)', category: 'Main Course', price: 22000, popular: false }
+                ]
+            },
+            {
+                id: 'mie-ayam-yamin-pangsit-bakso',
+                name: 'Mie Ayam Yamin Pangsit Bakso',
+                isPopularTenant: false,
+                note: 'Mie yamin, mie ayam, dan berbagai varian bakso kuah.',
+                menus: [
+                    { name: 'Mie Yamin', category: 'Main Course', price: 13000, popular: true },
+                    { name: 'Mie Ayam', category: 'Main Course', price: 13000, popular: false },
+                    { name: 'Mie Ayam Bakso Biasa', category: 'Main Course', price: 15000, popular: false },
+                    { name: 'Mie Ayam Bakso Pedas', category: 'Main Course', price: 15000, popular: false },
+                    { name: 'Mie Ayam Bakso Urat', category: 'Main Course', price: 18000, popular: false },
+                    { name: 'Mie Ayam Bakso Keju', category: 'Main Course', price: 18000, popular: false },
+                    { name: 'Mie Ayam Bakso Telur', category: 'Main Course', price: 20000, popular: false },
+                    { name: 'Mie Ayam Bakso Campur', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Bakso Biasa', category: 'Main Course', price: 15000, popular: false },
+                    { name: 'Bakso Pedas', category: 'Main Course', price: 15000, popular: false },
+                    { name: 'Bakso Keju', category: 'Main Course', price: 18000, popular: false },
+                    { name: 'Bakso Urat', category: 'Main Course', price: 18000, popular: false },
+                    { name: 'Bakso Campur', category: 'Main Course', price: 20000, popular: false },
+                    { name: 'Bakso Telur', category: 'Main Course', price: 20000, popular: false }
+                ]
+            },
+            {
+                id: 'putra-aneka-jus',
+                name: 'Putra Aneka Jus',
+                isPopularTenant: true,
+                note: 'Aneka jus buah segar, juice cream populer, es buah, dan buah potong.',
+                menus: [
+                    { name: 'Juice Cream Naga', category: 'Drinks', price: null, popular: true },
+                    { name: 'Juice Cream Alpukat', category: 'Drinks', price: null, popular: true },
+                    { name: 'Juice Cream Mangga', category: 'Drinks', price: null, popular: true },
+                    { name: 'Alpukat Kocok', category: 'Drinks', price: null, popular: true },
+                    { name: 'Cappucino Cincau', category: 'Drinks', price: 15000, popular: false },
+                    { name: 'Durian Kocok', category: 'Drinks', price: null, popular: false },
+                    { name: 'Jus Alpukat', category: 'Drinks', price: null, popular: false },
+                    { name: 'Jus Apel', category: 'Drinks', price: null, popular: false },
+                    { name: 'Jus Belimbing', category: 'Drinks', price: null, popular: false },
+                    { name: 'Jus Buah Naga', category: 'Drinks', price: null, popular: false },
+                    { name: 'Jus Jambu', category: 'Drinks', price: null, popular: false },
+                    { name: 'Jus Jeruk', category: 'Drinks', price: null, popular: false },
+                    { name: 'Jus Mangga', category: 'Drinks', price: null, popular: false },
+                    { name: 'Jus Melon', category: 'Drinks', price: null, popular: false },
+                    { name: 'Jus Nanas', category: 'Drinks', price: null, popular: false },
+                    { name: 'Jus Pisang', category: 'Drinks', price: null, popular: false },
+                    { name: 'Jus Sirsak', category: 'Drinks', price: null, popular: false },
+                    { name: 'Jus Stroberi', category: 'Drinks', price: null, popular: false },
+                    { name: 'Jus Terong Belanda', category: 'Drinks', price: null, popular: false },
+                    { name: 'Es Buah', category: 'Drinks', price: null, popular: false },
+                    { name: 'Es Jeruk', category: 'Drinks', price: null, popular: false },
+                    { name: "Fruit's Chocolate", category: 'Snacks', price: 20000, popular: false },
+                    { name: 'Buah Potong', category: 'Snacks', price: null, popular: false }
+                ]
+            },
+            {
+                id: 'love-cafe',
+                name: 'Love Cafe',
+                isPopularTenant: true,
+                note: 'Menu Reguler, Special & Jumbo, Lunchbox dengan aneka pilihan sauce condiment, serta Salad Buah.',
+                menus: [
+                    // Menu Reguler
+                    { name: 'Real Madrid', category: 'Main Course', price: 22000, popular: true },
+                    { name: 'Juventus', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Barcelona', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'AS Roma', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Arsenal', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Chelsea', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Persija', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Persib', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'M.U.', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Liverpool', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Semarang', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Phattaya', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Penang', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Phuket', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Beef Hibachi / Bf. Hibachi', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Ch. Hibachi', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Tuna Hibachi', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Beef Kobe', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Sirloin', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Sp. Baba', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Sp. Petir', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Hainan', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Grill Sausage', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Cheese Sausage', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Sausage', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Cheese Stick', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'John Dory Saus Bangkok', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Wing Sambal Matah', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Korean Chicken Wing', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Ayam Sambal Matah', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Dory Sambal Matah', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Bali Sambal Matah', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Tuna Sambal Matah', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Shrimp Sambal Matah', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Dory Katsu', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Chicken Katsu', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Tuna Katsu', category: 'Main Course', price: 22000, popular: false },
+                    { name: 'Beef Katsu', category: 'Main Course', price: 22000, popular: false },
+                    // Menu Special & Jumbo
+                    { name: 'John Dory Jumbo', category: 'Main Course', price: 27000, popular: false },
+                    { name: 'Real Madrid Jumbo', category: 'Main Course', price: 27000, popular: false },
+                    { name: 'Chicken Katsu Jumbo', category: 'Main Course', price: 27000, popular: false },
+                    { name: 'Dory Katsu Jumbo', category: 'Main Course', price: 27000, popular: false },
+                    { name: 'Tuna Katsu Jumbo', category: 'Main Course', price: 27000, popular: false },
+                    { name: 'Beef Katsu Jumbo', category: 'Main Course', price: 27000, popular: false },
+                    { name: 'Grill Sausage Jumbo', category: 'Main Course', price: 27000, popular: false },
+                    { name: 'Chicken Katsu Special', category: 'Main Course', price: 27000, popular: false },
+                    { name: 'Beef Katsu Special', category: 'Main Course', price: 27000, popular: false },
+                    { name: 'Dory Katsu Special', category: 'Main Course', price: 27000, popular: false },
+                    { name: 'Tuna Katsu Special', category: 'Main Course', price: 27000, popular: false },
+                    { name: 'Ayam Sambal Matah Special', category: 'Main Course', price: 27000, popular: false },
+                    { name: 'Beef Hibachi Special', category: 'Main Course', price: 27000, popular: false },
+                    // Menu Lunchbox
+                    { name: 'Chicken Karage (Lunchbox)', category: 'Main Course', price: 24000, popular: false },
+                    { name: 'Chicken Karage Sambal Matah (Lunchbox)', category: 'Main Course', price: 24000, popular: false },
+                    { name: 'Cheese Chicken Karage (Lunchbox)', category: 'Main Course', price: 24000, popular: false },
+                    { name: 'Hot Spicy Chicken Karage (Lunchbox)', category: 'Main Course', price: 24000, popular: false },
+                    { name: 'Tuna Tataki (Lunchbox)', category: 'Main Course', price: 24000, popular: false },
+                    { name: 'Beef Tataki (Lunchbox)', category: 'Main Course', price: 24000, popular: false },
+                    { name: 'Indian Chicken Curry (Lunchbox)', category: 'Main Course', price: 24000, popular: false },
+                    { name: 'Korea Chicken Wings (Lunchbox)', category: 'Main Course', price: 24000, popular: false },
+                    { name: 'Vietnam Salted Eggs (Lunchbox)', category: 'Main Course', price: 24000, popular: false },
+                    { name: 'Bali Sambal Matah (Lunchbox)', category: 'Main Course', price: 24000, popular: false },
+                    { name: 'Bangkok Sesame Chicken (Lunchbox)', category: 'Main Course', price: 24000, popular: false },
+                    { name: 'Holland Cheesy Chicken (Lunchbox)', category: 'Main Course', price: 24000, popular: false },
+                    // Snacks
+                    { name: 'Salad Buah', category: 'Snacks', price: 15000, popular: true }
+                ]
+            },
+            {
+                id: 'twin-tea',
+                name: 'Twin Tea',
+                isPopularTenant: false,
+                note: 'Aneka minuman teh segar dengan harga terjangkau.',
+                menus: [
+                    { name: 'Milk Tea', category: 'Drinks', price: 12000, popular: false },
+                    { name: 'Ice Tea Original', category: 'Drinks', price: 6000, popular: true },
+                    { name: 'Grape Tea', category: 'Drinks', price: 12000, popular: false },
+                    { name: 'Strawberry Tea', category: 'Drinks', price: 12000, popular: false },
+                    { name: 'Lemon Tea', category: 'Drinks', price: 12000, popular: false },
+                    { name: 'Lychee Tea', category: 'Drinks', price: 12000, popular: false },
+                    { name: 'Apple Tea', category: 'Drinks', price: 12000, popular: false },
+                    { name: 'New Honey Tea', category: 'Drinks', price: 7000, popular: false }
+                ]
+            },
+            {
+                id: 'wrapped-up',
+                name: 'Wrapped Up',
+                isPopularTenant: false,
+                note: 'Tersedia pilihan porsi Bestie Half maupun Full.',
+                menus: [
+                    { name: 'Cajjo Krispy (Bestie Half)', category: 'Main Course', price: 11500, popular: false },
+                    { name: 'Cajjo Krispy (Full)', category: 'Main Course', price: 23000, popular: true },
+                    { name: 'Dalas Garlic (Bestie Half)', category: 'Main Course', price: 13500, popular: false },
+                    { name: 'Dalas Garlic (Full)', category: 'Main Course', price: 26000, popular: false },
+                    { name: 'Cammer Kalasan (Bestie Half)', category: 'Main Course', price: 10500, popular: false },
+                    { name: 'Cammer Kalasan (Full)', category: 'Main Course', price: 21000, popular: false }
+                ]
+            },
+            {
+                id: 'tajiro-coffee',
+                name: 'Tajiro Coffee',
+                isPopularTenant: true,
+                note: 'Coffee based & creamy milk based kekinian di Kanvok.',
+                menus: [
+                    { name: 'Americano', category: 'Drinks', price: 14000, popular: false },
+                    { name: 'Americano Berry', category: 'Drinks', price: 17000, popular: false },
+                    { name: 'Americano Lemonade', category: 'Drinks', price: 17000, popular: false },
+                    { name: 'Caffe Latte (Single Espresso)', category: 'Drinks', price: 15000, popular: false },
+                    { name: 'Cappuccino (Double Espresso)', category: 'Drinks', price: 16000, popular: false },
+                    { name: 'Buttercream', category: 'Drinks', price: 19000, popular: false },
+                    { name: 'Pandan Latte', category: 'Drinks', price: 19000, popular: false },
+                    { name: 'Kampus Aren', category: 'Drinks', price: 17000, popular: true },
+                    { name: 'Tiramisu Latte', category: 'Drinks', price: 19000, popular: false },
+                    { name: 'Pistachio Latte', category: 'Drinks', price: 19000, popular: false },
+                    { name: 'Dolce Latte', category: 'Drinks', price: 17000, popular: false },
+                    { name: 'Dolce Mint', category: 'Drinks', price: 20000, popular: false },
+                    { name: 'Mochaccino Latte', category: 'Drinks', price: 18000, popular: false },
+                    { name: 'Taro Latte', category: 'Drinks', price: 15000, popular: false },
+                    { name: 'Matcha Latte', category: 'Drinks', price: 16000, popular: false },
+                    { name: 'Chocolate Hazelnut', category: 'Drinks', price: 16000, popular: false },
+                    { name: 'Dark Belgian Choco', category: 'Drinks', price: 17000, popular: false },
+                    { name: 'Red Velvet Cake', category: 'Drinks', price: 15000, popular: false },
+                    { name: 'Wild Berry', category: 'Drinks', price: 16000, popular: false },
+                    { name: 'White Peach', category: 'Drinks', price: 16000, popular: false },
+                    { name: 'Banana Tokyo', category: 'Drinks', price: 16000, popular: false },
+                    { name: 'Honey Moon', category: 'Drinks', price: 16000, popular: false },
+                    { name: 'Strawberry Milky', category: 'Drinks', price: 16000, popular: false }
+                ]
+            },
+            {
+                id: 'siomay-batagor-mang-asep',
+                name: 'Siomay Batagor Mang Asep',
+                isPopularTenant: false,
+                note: 'Siomay batagor, pangsit kuah keju, cireng, dan pempek.',
+                menus: [
+                    { name: 'Batagor Somay + Telor', category: 'Main Course', price: 15000, popular: true },
+                    { name: 'Batagor Somay', category: 'Main Course', price: 13000, popular: false },
+                    { name: 'Batagor Somay + Nasi', category: 'Main Course', price: 17000, popular: false },
+                    { name: 'Somay Goreng', category: 'Main Course', price: 15000, popular: false },
+                    { name: 'Somay Goreng + Telor', category: 'Main Course', price: 18000, popular: false },
+                    { name: 'Batagor Somay Chili Oil', category: 'Main Course', price: 15000, popular: false },
+                    { name: 'Pangsit Chili Oil', category: 'Snacks', price: 15000, popular: false },
+                    { name: 'Pangsit Keju Goreng', category: 'Snacks', price: 17000, popular: false },
+                    { name: 'Pangsit Rebus Kuah Keju', category: 'Snacks', price: 20000, popular: false },
+                    { name: 'Pangsit Goreng Kuah Keju', category: 'Snacks', price: 21000, popular: false },
+                    { name: 'Cireng (3pcs) (Ayam dan Keju)', category: 'Snacks', price: 10000, popular: false },
+                    { name: 'Cireng Kuah Keju', category: 'Snacks', price: 15000, popular: false },
+                    { name: 'Lumpia Telur', category: 'Snacks', price: 11000, popular: false },
+                    { name: 'Cimin', category: 'Snacks', price: 10000, popular: false },
+                    { name: 'Cilok', category: 'Snacks', price: 10000, popular: false },
+                    { name: 'Pempek Kapal Selam', category: 'Snacks', price: 10000, popular: false },
+                    { name: 'Pempek Lenjer', category: 'Snacks', price: 10000, popular: false },
+                    { name: 'Pempek Lenggang', category: 'Snacks', price: 12000, popular: false }
+                ]
+            },
+            {
+                id: 'dcelup-chicken-crispy',
+                name: "D'Celup Chicken Crispy",
+                isPopularTenant: false,
+                note: 'Ayam crispy dengan berbagai pilihan saus & nasi.',
+                menus: [
+                    { name: 'Ayam Crispy Original + Saus Sachet + Nasi', category: 'Main Course', price: 15000, priceMax: 18000, popular: true },
+                    { name: 'Ayam Crispy Saus Sadis + Nasi', category: 'Main Course', price: 18000, priceMax: 20000, popular: false },
+                    { name: 'Ayam Crispy Saus Lada Hitam + Nasi', category: 'Main Course', price: 18000, priceMax: 20000, popular: false },
+                    { name: 'Ayam Crispy Saus Barbeque Spicy + Nasi', category: 'Main Course', price: 18000, priceMax: 20000, popular: false },
+                    { name: 'Ayam Crispy Saus Teriyaki + Nasi', category: 'Main Course', price: 18000, priceMax: 20000, popular: false },
+                    { name: 'Ayam Crispy Saus Keju + Nasi', category: 'Main Course', price: 18000, priceMax: 20000, popular: false }
+                ]
+            },
+            {
+                id: 'mentoast',
+                name: 'Mentoast',
+                isPopularTenant: true,
+                note: 'Seblak, toast manis/asin, bola donat, es krim harian & minuman cup 15K.',
+                menus: [
+                    { name: 'Seblak Kerupuk', category: 'Main Course', price: 15000, popular: false },
+                    { name: 'Seblak Makaroni', category: 'Main Course', price: 17000, popular: false },
+                    { name: 'Seblak Mie Telur', category: 'Main Course', price: 18000, popular: false },
+                    { name: 'Seblak Bakso Sapi', category: 'Main Course', price: 21000, popular: false },
+                    { name: 'Seblak Bakso Seafood', category: 'Main Course', price: 25000, popular: false },
+                    { name: 'Seblak Sosis Jumbo', category: 'Main Course', price: 25000, popular: false },
+                    { name: 'Toast Salted: Egg and Cheese', category: 'Main Course', price: 13000, popular: false },
+                    { name: 'Toast Salted: Smoked Beef & Cheese', category: 'Main Course', price: 15000, popular: true },
+                    { name: 'Toast Salted: Egg and Patty', category: 'Main Course', price: 16000, popular: false },
+                    { name: 'Toast Salted: Double Mix', category: 'Main Course', price: 20000, popular: false },
+                    { name: 'Toast Sweet Varian (Choco/Strawberry/Tiramisu/dll)', category: 'Snacks', price: 12000, popular: false },
+                    { name: 'Bola-Bola Donat (Aneka Glaze)', category: 'Snacks', price: 12000, popular: true },
+                    { name: 'Ice Cream Cone Wafell', category: 'Snacks', price: 10000, popular: false },
+                    { name: 'Ice Cream Cup', category: 'Snacks', price: 12000, popular: false },
+                    { name: 'Es Teh Manis', category: 'Drinks', price: 5000, popular: false },
+                    { name: 'Es Teh Jumbo', category: 'Drinks', price: 6000, popular: false },
+                    { name: 'Es Cendol', category: 'Drinks', price: 10000, popular: false },
+                    { name: 'Sweet Cloud (Minuman Cup 15K)', category: 'Drinks', price: 15000, popular: false },
+                    { name: 'Cookies Cloud / Oreo (Minuman Cup 15K)', category: 'Drinks', price: 15000, popular: false },
+                    { name: 'Green Fuji / Matcha (Minuman Cup 15K)', category: 'Drinks', price: 15000, popular: false },
+                    { name: 'Vanilla Smile / Vanilla Latte', category: 'Drinks', price: 15000, popular: false },
+                    { name: 'Choco Caramel', category: 'Drinks', price: 15000, popular: false },
+                    { name: 'Choco Silverqueen', category: 'Drinks', price: 15000, popular: false },
+                    { name: 'Smoothies Mango', category: 'Drinks', price: 15000, popular: false },
+                    { name: 'Choco Oreo', category: 'Drinks', price: 15000, popular: false },
+                    { name: 'Choco Banana', category: 'Drinks', price: 15000, popular: false },
+                    { name: 'Black Forest / Dark Choco', category: 'Drinks', price: 15000, popular: false },
+                    { name: 'Avocado Cup 15K', category: 'Drinks', price: 15000, popular: false },
+                    { name: 'Choco Cheese', category: 'Drinks', price: 15000, popular: false },
+                    { name: 'Blue Sky / Vanilla Blue', category: 'Drinks', price: 15000, popular: false },
+                    { name: 'Choco BengBeng', category: 'Drinks', price: 15000, popular: false },
+                    { name: 'Yam Taro', category: 'Drinks', price: 15000, popular: false },
+                    { name: 'Capucino Cup 15K', category: 'Drinks', price: 15000, popular: false }
+                ]
+            },
+            {
+                id: 'sakura-bento',
+                name: 'Sakura Bento',
+                isPopularTenant: true,
+                note: 'Japanese & bento series, rice bowl hemat, sambal dabu-dabu, & soto Surabaya.',
+                menus: [
+                    { name: 'Paket Bento', category: 'Main Course', price: 19000, popular: true },
+                    { name: 'Paket Sakura', category: 'Main Course', price: 19000, popular: false },
+                    { name: 'Paket Chicken Katsu (Original / BBQ / Keju / Asam Manis)', category: 'Main Course', price: 19000, popular: true },
+                    { name: 'Paket Chicken Teriyaki Komplit', category: 'Main Course', price: 20000, popular: false },
+                    { name: 'Paket Beef Teriyaki Komplit', category: 'Main Course', price: 21000, popular: false },
+                    { name: 'Paket Beef Ebi Furai Egg Roll', category: 'Main Course', price: 26000, popular: false },
+                    { name: 'Paket Egg Roll', category: 'Main Course', price: 19000, popular: false },
+                    { name: 'Paket Shrimp Roll', category: 'Main Course', price: 19000, popular: false },
+                    { name: 'Paket Spicy', category: 'Main Course', price: 19000, popular: false },
+                    { name: 'Paket Nasi Udang Krispy', category: 'Main Course', price: 19000, popular: false },
+                    { name: 'Chicken Karaage Original', category: 'Main Course', price: 19000, popular: false },
+                    { name: 'Chicken Kriuk Keju', category: 'Main Course', price: 19000, popular: false },
+                    { name: 'Rice Bowl Paket Hemat Cumi + Teri', category: 'Main Course', price: 16000, popular: false },
+                    { name: 'Rice Bowl Paket Hemat Beef', category: 'Main Course', price: 17000, popular: false },
+                    { name: 'Rice Bowl Paket Hemat Ayam + Telor', category: 'Main Course', price: 18000, popular: false },
+                    { name: 'Rice Bowl Beef (Original / + Telor)', category: 'Main Course', price: 20000, popular: false },
+                    { name: 'Chicken Karaage Sambel Dabu-Dabu', category: 'Main Course', price: 19000, popular: false },
+                    { name: 'Nasi Sayap / Chicken Wing (Sambel Dabu-Dabu / Asam Manis / BBQ)', category: 'Main Course', price: 19000, popular: false },
+                    { name: 'Ayam Goreng Sambel Dabu-Dabu', category: 'Main Course', price: null, popular: false },
+                    { name: 'Nasi Daging Oseng Mercon / Extra Pedas', category: 'Main Course', price: 20000, popular: false },
+                    { name: 'Nasi Ayam Kuluyuk', category: 'Main Course', price: 19000, popular: false },
+                    { name: 'Nasi Ayam Goreng Rica-Rica', category: 'Main Course', price: 21000, popular: false },
+                    { name: 'Ayam Goreng Bumbu Balado', category: 'Main Course', price: 21000, popular: false },
+                    { name: 'Nasi Ayam Goreng Bumbu Kacang', category: 'Main Course', price: 21000, popular: false },
+                    { name: 'Nasi Ayam Bacem', category: 'Main Course', price: 21000, popular: false },
+                    { name: 'Nasi Ayam Madura', category: 'Main Course', price: 21000, popular: false },
+                    { name: 'Nasi Bebek Madura', category: 'Main Course', price: 21000, popular: false },
+                    { name: 'Soto Daging Surabaya', category: 'Main Course', price: 20000, popular: false },
+                    { name: 'Soto Kikil Surabaya / Nasi / Lontong Kikil', category: 'Main Course', price: 20000, popular: false }
+                ]
+            },
+            {
+                id: 'moms-by-kedai-mamih',
+                name: "Mom's by Kedai Mamih",
+                isPopularTenant: false,
+                note: 'Ayam bakar aneka bumbu, ikan pecak, nasi bakar, burger & kebab mentai.',
+                menus: [
+                    { name: 'Ayam Bakar Bumbu Rujak', category: 'Main Course', price: 23000, popular: false },
+                    { name: 'Ayam Bakar Bumbu Bali', category: 'Main Course', price: 23000, popular: false },
+                    { name: 'Ayam Bakar Bumbu Padang', category: 'Main Course', price: 23000, popular: false },
+                    { name: 'Ayam Goreng Ketumbar', category: 'Main Course', price: 23000, popular: false },
+                    { name: 'Ayam Bumbu Pecak / Pecak Ayam', category: 'Main Course', price: 23000, popular: false },
+                    { name: 'Bandeng Kriuk', category: 'Main Course', price: 23000, popular: false },
+                    { name: 'Pecel Lele / Pecak Lele', category: 'Main Course', price: 20000, popular: false },
+                    { name: 'Nila Goreng / Pecak Nila', category: 'Main Course', price: 23000, popular: false },
+                    { name: 'Nasi Bakar Ayam Suir', category: 'Main Course', price: 16000, popular: true },
+                    { name: 'Nasi Bakar Cumi', category: 'Main Course', price: 16000, popular: false },
+                    { name: 'Kebab Mentai', category: 'Snacks', price: 18000, popular: false },
+                    { name: 'Hotdog', category: 'Snacks', price: 18000, popular: false },
+                    { name: 'Chicken Burger', category: 'Snacks', price: 18000, popular: false },
+                    { name: 'Beef Burger', category: 'Snacks', price: 18000, popular: false },
+                    { name: 'Sosis Bakar Mini', category: 'Snacks', price: 6000, popular: false },
+                    { name: 'Sosis Bakar Jumbo', category: 'Snacks', price: 12000, popular: false }
+                ]
+            },
+            {
+                id: 'kantin-vokasi-ui-no-16',
+                name: 'Kantin Vokasi UI No 16',
+                isPopularTenant: false,
+                note: 'Olahan ayam bumbu rempah, woku, geprek, dan nasi rempah telur omlet.',
+                menus: [
+                    { name: 'Ayam Bumbu Rempah', category: 'Main Course', price: 25000, popular: false },
+                    { name: 'Ayam Bakar Bumbu Kecap', category: 'Main Course', price: 25000, popular: false },
+                    { name: 'Ayam Bakar Tulang Lunak', category: 'Main Course', price: 25000, popular: false },
+                    { name: 'Ayam Geprek Hot', category: 'Main Course', price: 17000, popular: false },
+                    { name: 'Ayam Bumbu Woku', category: 'Main Course', price: 17000, popular: false },
+                    { name: 'Chicken Pilet Pok Pok Saus Keju', category: 'Main Course', price: 17000, popular: false },
+                    { name: 'Nasi Rempah Telur Omlet', category: 'Main Course', price: 13000, popular: true }
+                ]
+            }
+        ];
+
+        // Flatten all menus with unique IDs & deterministic ratings for easy lookup
+        const allMenus = [];
+        rawTenantsData.forEach((tenant, tIdx) => {
+            tenant.menus.forEach((menu, mIdx) => {
+                const rating = (4.6 + (((tIdx + mIdx) % 4) * 0.1)).toFixed(1);
+                allMenus.push({
+                    id: `${tenant.id}-m${mIdx}`,
+                    tenantId: tenant.id,
+                    tenantName: tenant.name,
+                    name: menu.name,
+                    category: menu.category,
+                    price: menu.price,
+                    priceMax: menu.priceMax || null,
+                    popular: Boolean(menu.popular),
+                    rating: rating
+                });
+            });
+        });
+
+        // =========================================================================
+        // 2. APPLICATION STATE (WITH LOCALSTORAGE PERSISTENCE)
+        // =========================================================================
+        const defaultState = {
+            userName: 'Foodie Vokasi',
+            userBio: 'Mahasiswa Vokasi UI • Pemburu Kuliner Kanvok',
+            favorites: [], // array of menuIds
+            reviews: [],   // array of { id, menuId, menuName, tenantName, rating, comment, fromRoulette, date }
+            roulettePickedMenuId: null, // tracks the menu selected by Food Roulette
+            rouletteReviewedDone: false,
+            tenantPage: 0,
+            activeTab: 'home',
+            searchCategory: 'All',
+            searchMaxPrice: 55000, // 55000 = All prices; 5000..50000 = budget filter
+            rouletteCategory: 'All',
+            rouletteMaxPrice: 55000 // 55000 = Unlimited; 5000..50000 = budget filter
+        };
+
+        let appState = loadState();
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem('kelanaRasaVokasiState_v1');
+                if (saved) {
+                    return { ...defaultState, ...JSON.parse(saved) };
+                }
+            } catch (e) {
+                console.warn('Storage unavailable, using session state');
+            }
+            return { ...defaultState };
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem('kelanaRasaVokasiState_v1', JSON.stringify(appState));
+            } catch (e) {
+                // ignore storage quota errors
+            }
+        }
+
+        // =========================================================================
+        // 3. HELPER FORMATTERS
+        // =========================================================================
+        function formatRupiah(price, priceMax = null) {
+            if (price === null || price === undefined) return '-';
+            const fmt = (n) => 'Rp' + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+            if (priceMax && priceMax > price) {
+                return `${fmt(price)} - ${fmt(priceMax)}`;
+            }
+            return fmt(price);
+        }
+
+        function formatCompactPrice(price) {
+            if (price === null || price === undefined) return '-';
+            return price.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        }
+
+        function getCategoryEmoji(category) {
+            if (category === 'Main Course') return '🍛';
+            if (category === 'Snacks') return '🥟';
+            if (category === 'Drinks') return '🥤';
+            return '🍽️';
+        }
+
+        function showToast(message) {
+            const box = document.getElementById('toastBox');
+            const text = document.getElementById('toastText');
+            text.textContent = message;
+            box.classList.remove('hidden');
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => {
+                box.classList.add('hidden');
+            }, 2800);
+        }
+
+        // =========================================================================
+        // 4. NAVIGATION & TAB SWITCHING
+        // =========================================================================
+        function switchTab(tabName, focusSearch = false) {
+            appState.activeTab = tabName;
+            document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+            const activeView = document.getElementById(`view-${tabName}`);
+            if (activeView) activeView.classList.remove('hidden');
+
+            // Update 4 bottom nav buttons
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const target = btn.getAttribute('data-nav');
+                // Highlight 'home' when inside 'roulette' subview
+                const isCurrent = target === tabName || (tabName === 'roulette' && target === 'home');
+                btn.classList.toggle('text-kr-coral', isCurrent);
+                btn.classList.toggle('text-kr-green', !isCurrent);
+            });
+
+            if (tabName === 'home') renderHome();
+            if (tabName === 'search') {
+                renderSearchSection();
+                if (focusSearch) {
+                    setTimeout(() => document.getElementById('searchMenuInput').focus(), 100);
+                }
+            }
+            if (tabName === 'challenge') renderChallengeSection();
+            if (tabName === 'roulette') renderRouletteSection();
+            if (tabName === 'profile') renderProfileSection();
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            lucide.createIcons();
+        }
+
+        function openRouletteView() {
+            switchTab('roulette');
+        }
+
+        // =========================================================================
+        // 5. HOMEPAGE RENDERING
+        // =========================================================================
+        function renderHome() {
+            // 1. Popular This Week Carousel
+            const popularMenus = allMenus.filter(m => m.popular).slice(0, 10);
+            const carousel = document.getElementById('popularCarousel');
+            carousel.innerHTML = popularMenus.map(menu => `
+                <div onclick="openMenuDetail('${menu.id}')" class="w-[235px] shrink-0 bg-kr-sky rounded-3xl p-2.5 flex flex-col justify-between cursor-pointer active:scale-[0.98] transition-transform border border-white/50 shadow-2xs">
+                    <div class="h-24 rounded-2xl bg-white/45 flex items-center justify-center relative overflow-hidden">
+                        <span class="text-4xl">${getCategoryEmoji(menu.category)}</span>
+                        <span class="absolute top-2 left-2 bg-white/90 text-[10px] font-extrabold text-slate-700 px-2 py-0.5 rounded-full">
+                            ${menu.category}
+                        </span>
+                    </div>
+                    <div class="mt-2 bg-kr-coral-grad rounded-2xl p-2.5 text-white flex items-end justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="font-display font-extrabold text-xs truncate">${menu.name}</div>
+                            <div class="text-[10px] text-white/90 truncate">${menu.tenantName} - ${formatCompactPrice(menu.price)}</div>
+                            <div class="flex items-center gap-1 text-[10px] font-bold text-amber-200 mt-0.5">
+                                <span>★</span> <span>${menu.rating}</span>
+                            </div>
+                        </div>
+                        <span class="bg-white text-slate-900 text-[10px] font-bold px-2.5 py-1 rounded-full shrink-0 flex items-center gap-0.5">
+                            See More <i data-lucide="chevron-down" class="w-2.5 h-2.5"></i>
+                        </span>
+                    </div>
+                </div>
+            `).join('');
+
+            // 2. Explore by Tenant (4x2 Grid with 2 pages = 16 Tenants)
+            const perPage = 8;
+            const totalPages = Math.ceil(rawTenantsData.length / perPage);
+            const start = appState.tenantPage * perPage;
+            const pageTenants = rawTenantsData.slice(start, start + perPage);
+
+            document.getElementById('tenantPageLabel').textContent = `${appState.tenantPage + 1} / ${totalPages}`;
+            const grid = document.getElementById('tenantGridHome');
+            grid.innerHTML = pageTenants.map((tenant, idx) => {
+                // Alternating Coral & Green pattern matching mockup
+                const row = Math.floor(idx / 4);
+                const col = idx % 4;
+                const isCoral = (row + col) % 2 === 0;
+                const cardClass = isCoral ? 'bg-kr-coral-grad' : 'bg-kr-green-grad';
+
+                return `
+                    <button onclick="openTenantModal('${tenant.id}')" class="${cardClass} aspect-square rounded-2xl p-2 flex flex-col items-center justify-end text-center text-white shadow-xs active:scale-95 transition-transform">
+                        <span class="font-display font-bold text-[11px] leading-tight line-clamp-2">
+                            ${tenant.name}
+                        </span>
+                    </button>
+                `;
+            }).join('');
+
+            // Pagination Dots
+            const dots = document.getElementById('tenantPaginationDots');
+            dots.innerHTML = Array.from({ length: totalPages }).map((_, i) => `
+                <button onclick="setTenantPage(${i})" class="h-2 rounded-full transition-all ${i === appState.tenantPage ? 'w-5 bg-slate-800' : 'w-2 bg-slate-400/60'}" aria-label="Halaman tenant ${i + 1}"></button>
+            `).join('');
+
+            // 3. Weekly Mission Summary on Home
+            const missions = computeMissions();
+            const m1 = missions[0];
+            const pct = Math.max(10, Math.min(100, Math.round((m1.current / m1.target) * 100)));
+            document.getElementById('homeMissionTitle').textContent = m1.title;
+            document.getElementById('homeMissionCount').textContent = `${m1.current} / ${m1.target}`;
+            document.getElementById('homeMissionFill').style.width = `${pct}%`;
+            document.getElementById('homeAppleMarker').style.left = `calc(${pct}% - 10px)`;
+        }
+
+        function setTenantPage(pageIndex) {
+            appState.tenantPage = pageIndex;
+            renderHome();
+            lucide.createIcons();
+        }
+
+        function openAllPopular() {
+            const popularMenus = allMenus.filter(m => m.popular);
+            document.getElementById('infoModalTitle').textContent = 'Popular This Week';
+            document.getElementById('infoModalBody').innerHTML = popularMenus.map(m => `
+                <div onclick="closeModal('infoModal'); openMenuDetail('${m.id}')" class="bg-white rounded-2xl p-3.5 flex items-center justify-between gap-3 shadow-2xs cursor-pointer hover:bg-slate-50">
+                    <div>
+                        <div class="font-display font-extrabold text-sm text-slate-900">${m.name}</div>
+                        <div class="text-xs text-slate-500">${m.tenantName} • ${m.category}</div>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <div class="font-display font-extrabold text-xs text-kr-coral">${formatRupiah(m.price, m.priceMax)}</div>
+                        <div class="text-[11px] font-bold text-amber-500">★ ${m.rating}</div>
+                    </div>
+                </div>
+            `).join('');
+            openModal('infoModal');
+            lucide.createIcons();
+        }
+
+        // =========================================================================
+        // 6. SEARCH & BUDGET FILTER (KELIPATAN 5.000, EXCLUDE "-" SAAT BUDGET AKTIF)
+        // =========================================================================
+        const categoriesList = ['All', 'Main Course', 'Snacks', 'Drinks'];
+
+        function renderSearchSection() {
+            // Render Category Pills
+            const pillsContainer = document.getElementById('searchCategoryPills');
+            pillsContainer.innerHTML = categoriesList.map(cat => {
+                const active = appState.searchCategory === cat;
+                return `
+                    <button onclick="setSearchCategory('${cat}')" class="px-3.5 py-1.5 rounded-full text-xs font-bold transition-all ${
+                        active
+                            ? 'bg-kr-coral-grad text-white shadow-xs'
+                            : 'bg-white text-slate-800 border border-slate-300 hover:bg-slate-50'
+                    }">
+                        ${cat}
+                    </button>
+                `;
+            }).join('');
+
+            // Sync Slider & Label
+            const slider = document.getElementById('searchPriceSlider');
+            const label = document.getElementById('searchPriceLabel');
+            const hint = document.getElementById('searchPriceHint');
+            slider.value = appState.searchMaxPrice;
+
+            if (appState.searchMaxPrice > 50000) {
+                label.textContent = 'Semua Harga';
+                hint.textContent = 'Menampilkan semua menu termasuk yang belum mencantumkan harga (-).';
+            } else {
+                label.textContent = `Maks. ${formatRupiah(appState.searchMaxPrice)}`;
+                hint.textContent = 'Menu tanpa harga (-) disembunyikan selama filter budget aktif.';
+            }
+
+            // Filter Menus
+            const query = document.getElementById('searchMenuInput').value.toLowerCase().trim();
+            const isBudgetFilterActive = appState.searchMaxPrice <= 50000;
+
+            const filtered = allMenus.filter(menu => {
+                const matchCat = appState.searchCategory === 'All' || menu.category === appState.searchCategory;
+                const matchQuery = !query ||
+                    menu.name.toLowerCase().includes(query) ||
+                    menu.tenantName.toLowerCase().includes(query);
+
+                // Rule: if price range filter is active, hide menus without price (null)
+                let matchPrice = true;
+                if (isBudgetFilterActive) {
+                    if (menu.price === null || menu.price === undefined) {
+                        matchPrice = false;
+                    } else {
+                        matchPrice = menu.price <= appState.searchMaxPrice;
+                    }
+                }
+
+                return matchCat && matchQuery && matchPrice;
+            });
+
+            document.getElementById('searchResultCount').textContent = `${filtered.length} menu`;
+            const grid = document.getElementById('searchResultsGrid');
+            const empty = document.getElementById('searchEmptyState');
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+
+            empty.classList.add('hidden');
+            grid.innerHTML = filtered.slice(0, 60).map(menu => `
+                <div onclick="openMenuDetail('${menu.id}')" class="bg-kr-sky rounded-3xl p-2 flex flex-col justify-between cursor-pointer active:scale-[0.98] transition-transform border border-white/50 shadow-2xs">
+                    <div class="h-20 rounded-2xl bg-white/45 flex items-center justify-center relative">
+                        <span class="text-3xl">${getCategoryEmoji(menu.category)}</span>
+                        ${appState.favorites.includes(menu.id) ? `
+                            <span class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-white flex items-center justify-center shadow-2xs">
+                                <i data-lucide="heart" class="w-3.5 h-3.5 text-pink-500 fill-pink-500"></i>
+                            </span>
+                        ` : ''}
+                    </div>
+                    <div class="mt-2 bg-kr-coral-grad rounded-2xl p-2 text-white">
+                        <div class="font-display font-extrabold text-[11px] leading-tight line-clamp-1">${menu.name}</div>
+                        <div class="flex items-center justify-between gap-1 mt-1 text-[9px] text-white/95">
+                            <span class="truncate">${menu.tenantName} - ${formatCompactPrice(menu.price)}</span>
+                            <span class="font-bold text-amber-200 shrink-0">★ ${menu.rating}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        function setSearchCategory(cat) {
+            appState.searchCategory = cat;
+            renderSearchSection();
+        }
+
+        function clearSearchText() {
+            const input = document.getElementById('searchMenuInput');
+            input.value = '';
+            document.getElementById('clearSearchInputBtn').classList.add('hidden');
+            renderSearchSection();
+        }
+
+        function resetSearchFilters() {
+            appState.searchCategory = 'All';
+            appState.searchMaxPrice = 55000;
+            const input = document.getElementById('searchMenuInput');
+            input.value = '';
+            document.getElementById('clearSearchInputBtn').classList.add('hidden');
+            renderSearchSection();
+            showToast('Filter pencarian direset');
+        }
+
+        // =========================================================================
+        // 7. FOOD ROULETTE (EXCLUDE "-" SAAT BUDGET AKTIF + TERHUBUNG KE MISI!)
+        // =========================================================================
+        let isSpinning = false;
+
+        function renderRouletteSection() {
+            const pills = document.getElementById('rouletteCategoryPills');
+            pills.innerHTML = categoriesList.map(cat => {
+                const active = appState.rouletteCategory === cat;
+                return `
+                    <button onclick="setRouletteCategory('${cat}')" class="px-3.5 py-1.5 rounded-full text-xs font-bold transition-all ${
+                        active
+                            ? 'bg-kr-coral-grad text-white shadow-xs'
+                            : 'bg-white text-slate-800 border border-slate-300 hover:bg-slate-50'
+                    }">
+                        ${cat}
+                    </button>
+                `;
+            }).join('');
+
+            const slider = document.getElementById('rouletteBudgetSlider');
+            const label = document.getElementById('rouletteBudgetLabel');
+            slider.value = appState.rouletteMaxPrice;
+
+            if (appState.rouletteMaxPrice > 50000) {
+                label.textContent = 'Unlimited';
+            } else {
+                label.textContent = `Maks. ${formatRupiah(appState.rouletteMaxPrice)}`;
+            }
+        }
+
+        function setRouletteCategory(cat) {
+            appState.rouletteCategory = cat;
+            renderRouletteSection();
+        }
+
+        function spinFoodRoulette() {
+            if (isSpinning) return;
+
+            const isBudgetLimit = appState.rouletteMaxPrice <= 50000;
+            const pool = allMenus.filter(menu => {
+                const matchCat = appState.rouletteCategory === 'All' || menu.category === appState.rouletteCategory;
+                if (!matchCat) return false;
+
+                // Rule: if budget is set, exclude menus with price === null (-)
+                if (isBudgetLimit) {
+                    if (menu.price === null || menu.price === undefined) return false;
+                    return menu.price <= appState.rouletteMaxPrice;
+                }
+                return true;
+            });
+
+            if (pool.length === 0) {
+                showToast('Tidak ada menu yang cocok dengan kategori & budget ini. Naikkan budget!');
+                return;
+            }
+
+            isSpinning = true;
+            const circle = document.getElementById('rouletteCircle');
+            const content = document.getElementById('rouletteCircleContent');
+            const actions = document.getElementById('rouletteResultActions');
+            const btn = document.getElementById('startRouletteBtn');
+
+            circle.classList.add('roulette-spinning');
+            actions.classList.add('hidden');
+            btn.textContent = 'Spinning...';
+
+            let ticks = 0;
+            const maxTicks = 18;
+            const interval = setInterval(() => {
+                const randomPreview = pool[Math.floor(Math.random() * pool.length)];
+                content.innerHTML = `
+                    <span class="text-3xl block mb-1">${getCategoryEmoji(randomPreview.category)}</span>
+                    <span class="font-display font-extrabold text-base text-white leading-snug line-clamp-2 block">
+                        ${randomPreview.name}
+                    </span>
+                    <span class="text-[11px] text-white/85 mt-1 block">${randomPreview.tenantName}</span>
+                `;
+                ticks++;
+
+                if (ticks >= maxTicks) {
+                    clearInterval(interval);
+                    isSpinning = false;
+                    circle.classList.remove('roulette-spinning');
+                    btn.textContent = 'Spin Again';
+
+                    const winner = pool[Math.floor(Math.random() * pool.length)];
+                    appState.roulettePickedMenuId = winner.id;
+                    saveState();
+
+                    content.innerHTML = `
+                        <span class="inline-block px-2.5 py-0.5 rounded-full bg-white/25 text-white text-[10px] font-extrabold uppercase tracking-wider mb-1">
+                            Pilihan Untukmu!
+                        </span>
+                        <span class="font-display font-extrabold text-lg text-white leading-tight line-clamp-2 block">
+                            ${winner.name}
+                        </span>
+                        <span class="text-xs font-semibold text-amber-200 mt-1 block">
+                            ${winner.tenantName}
+                        </span>
+                        <span class="inline-block mt-1.5 px-3 py-0.5 rounded-full bg-white text-kr-coral font-extrabold text-xs">
+                            ${formatRupiah(winner.price, winner.priceMax)}
+                        </span>
+                    `;
+
+                    actions.classList.remove('hidden');
+                    document.getElementById('rouletteDetailBtn').onclick = () => openMenuDetail(winner.id, true);
+                    showToast(`Terpilih: ${winner.name}! Review menu ini untuk misi Explorer.`);
+                }
+            }, 85);
+        }
+
+        // =========================================================================
+        // 8. VERIFIED GAMIFICATION (WEEKLY CHALLENGE)
+        // =========================================================================
+        function computeMissions() {
+            // Mission 1: Submit 2 verified food reviews
+            const reviewCount = appState.reviews.length;
+            const m1Current = Math.min(2, reviewCount);
+
+            // Mission 2: Spin Food Roulette & review the picked dish
+            const hasReviewedRoulette = appState.rouletteReviewedDone ||
+                appState.reviews.some(r => r.fromRoulette === true);
+            const m2Current = hasReviewedRoulette ? 1 : (appState.roulettePickedMenuId ? 0 : 0);
+
+            // Mission 3: Save 3 budget meals (<= Rp15.000) to Favorites
+            const budgetFavs = appState.favorites.filter(id => {
+                const m = allMenus.find(item => item.id === id);
+                return m && m.price !== null && m.price <= 15000;
+            });
+            const m3Current = Math.min(3, budgetFavs.length);
+
+            return [
+                {
+                    id: 'm-review',
+                    title: 'Submit 2 food reviews at Kanvok',
+                    subtitle: 'Tulis ulasan asli pada menu apa saja',
+                    current: m1Current,
+                    target: 2,
+                    completed: m1Current >= 2,
+                    badgeId: 'foodie',
+                    badgeName: 'Foodie',
+                    actionLabel: m1Current >= 2 ? 'Completed' : 'Explore Menu',
+                    onAction: () => switchTab('search')
+                },
+                {
+                    id: 'm-roulette',
+                    title: 'Spin Food Roulette & review picked menu',
+                    subtitle: appState.roulettePickedMenuId && !hasReviewedRoulette
+                        ? 'Menu terpilih! Beri ulasan untuk klaim misi'
+                        : 'Putar roulette lalu ulas menu yang keluar',
+                    current: hasReviewedRoulette ? 1 : 0,
+                    target: 1,
+                    completed: hasReviewedRoulette,
+                    badgeId: 'explorer',
+                    badgeName: 'Explorer',
+                    actionLabel: hasReviewedRoulette
+                        ? 'Completed'
+                        : (appState.roulettePickedMenuId ? 'Review Pick' : 'Spin Now'),
+                    onAction: () => {
+                        if (appState.roulettePickedMenuId && !hasReviewedRoulette) {
+                            openMenuDetail(appState.roulettePickedMenuId, true);
+                        } else {
+                            openRouletteView();
+                        }
+                    }
+                },
+                {
+                    id: 'm-budget',
+                    title: 'Save 3 budget meals under Rp15.000',
+                    subtitle: 'Simpan 3 menu hemat (≤ Rp15rb) ke Favorites',
+                    current: m3Current,
+                    target: 3,
+                    completed: m3Current >= 3,
+                    badgeId: 'deal-hunter',
+                    badgeName: 'Deal Hunter',
+                    actionLabel: m3Current >= 3 ? 'Completed' : 'Find ≤15K',
+                    onAction: () => {
+                        appState.searchMaxPrice = 15000;
+                        switchTab('search');
+                    }
+                }
+            ];
+        }
+
+        function renderChallengeSection() {
+            const missions = computeMissions();
+            const completedCount = missions.filter(m => m.completed).length;
+            const overallPct = Math.max(8, Math.round((completedCount / missions.length) * 100));
+
+            document.getElementById('challengeOverallText').textContent = `${completedCount} / ${missions.length} Missions`;
+            document.getElementById('challengeOverallFill').style.width = `${overallPct}%`;
+            document.getElementById('challengeAppleMarker').style.left = `calc(${overallPct}% - 10px)`;
+
+            // Render Mission Cards
+            const container = document.getElementById('missionsContainer');
+            container.innerHTML = missions.map((m, idx) => {
+                const dotsHtml = Array.from({ length: m.target }).map((_, dotIdx) => `
+                    <span class="w-3.5 h-3.5 rounded-full ${dotIdx < m.current ? 'bg-kr-green' : 'bg-slate-300'}"></span>
+                `).join('');
+
+                return `
+                    <div class="bg-white rounded-2xl p-3.5 flex items-center justify-between gap-2.5 shadow-2xs">
+                        <div class="min-w-0">
+                            <div class="font-display font-extrabold text-xs text-slate-900 leading-snug">${m.title}</div>
+                            <div class="text-[10px] text-slate-500 mt-0.5">${m.subtitle}</div>
+                            <div class="flex items-center gap-1.5 mt-2">
+                                ${dotsHtml}
+                                <span class="text-[10px] font-bold text-slate-600 ml-1">${m.current}/${m.target}</span>
+                            </div>
+                        </div>
+                        <button onclick="triggerMissionAction(${idx})" class="shrink-0 px-3.5 py-1.5 rounded-full text-[11px] font-bold transition-transform active:scale-95 ${
+                            m.completed
+                                ? 'bg-kr-green-grad text-white'
+                                : 'bg-stone-400/90 hover:bg-kr-coral text-white'
+                        }">
+                            ${m.actionLabel}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+
+            // Render Achievements Badges
+            const badges = [
+                { id: 'foodie', name: 'Foodie', unlocked: missions[0].completed },
+                { id: 'explorer', name: 'Explorer', unlocked: missions[1].completed },
+                { id: 'deal-hunter', name: 'Deal Hunter', unlocked: missions[2].completed }
+            ];
+
+            document.getElementById('achievementsGrid').innerHTML = badges.map(b => `
+                <div class="${b.unlocked ? 'bg-kr-green-grad' : 'bg-gradient-to-b from-stone-400 to-stone-500'} rounded-2xl p-3.5 text-center text-white shadow-xs flex flex-col items-center justify-center">
+                    <div class="w-9 h-9 rounded-full bg-white/25 flex items-center justify-center mb-1.5">
+                        <i data-lucide="${b.unlocked ? 'award' : 'lock'}" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <span class="font-display font-extrabold text-xs">${b.name}</span>
+                </div>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        function triggerMissionAction(index) {
+            const missions = computeMissions();
+            if (missions[index] && missions[index].onAction) {
+                missions[index].onAction();
+            }
+        }
+
+        // =========================================================================
+        // 9. TENANT MODAL & MENU DETAIL + REVIEW SUBMISSION
+        // =========================================================================
+        let currentModalTenantId = null;
+        let currentModalTenantCat = 'All';
+
+        function openTenantModal(tenantId) {
+            currentModalTenantId = tenantId;
+            currentModalTenantCat = 'All';
+            renderTenantModalContent();
+            openModal('tenantModal');
+        }
+
+        function renderTenantModalContent() {
+            const tenant = rawTenantsData.find(t => t.id === currentModalTenantId);
+            if (!tenant) return;
+
+            document.getElementById('modalTenantName').textContent = tenant.name;
+            document.getElementById('modalTenantMeta').textContent = tenant.note;
+
+            const availableCats = ['All', ...new Set(tenant.menus.map(m => m.category))];
+            document.getElementById('modalTenantTabs').innerHTML = availableCats.map(cat => `
+                <button onclick="setTenantModalCat('${cat}')" class="px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap ${
+                    currentModalTenantCat === cat
+                        ? 'bg-kr-coral-grad text-white'
+                        : 'bg-white text-slate-800 border border-slate-300'
+                }">
+                    ${cat}
+                </button>
+            `).join('');
+
+            const filteredMenus = tenant.menus
+                .map((_, idx) => allMenus.find(m => m.id === `${tenant.id}-m${idx}`))
+                .filter(m => m && (currentModalTenantCat === 'All' || m.category === currentModalTenantCat));
+
+            document.getElementById('modalTenantMenuList').innerHTML = filteredMenus.map(m => {
+                const isFav = appState.favorites.includes(m.id);
+                return `
+                    <div class="bg-white rounded-2xl p-3.5 flex items-center justify-between gap-3 shadow-2xs border border-slate-100">
+                        <div onclick="closeModal('tenantModal'); openMenuDetail('${m.id}')" class="min-w-0 flex-1 cursor-pointer">
+                            <div class="flex items-center gap-1.5">
+                                <span class="font-display font-extrabold text-xs text-slate-900 leading-snug">${m.name}</span>
+                            </div>
+                            <div class="flex items-center gap-2 mt-1 text-[11px]">
+                                <span class="font-bold text-kr-coral">${formatRupiah(m.price, m.priceMax)}</span>
+                                <span class="text-slate-400">•</span>
+                                <span class="text-slate-500">${m.category}</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button onclick="toggleFavorite('${m.id}', true)" class="p-2 rounded-full bg-slate-100 hover:bg-pink-50" title="Simpan ke Favorit">
+                                <i data-lucide="heart" class="w-4 h-4 ${isFav ? 'text-pink-500 fill-pink-500' : 'text-slate-500'}"></i>
+                            </button>
+                            <button onclick="closeModal('tenantModal'); openMenuDetail('${m.id}')" class="px-3 py-1.5 rounded-full bg-kr-sky text-slate-900 font-bold text-[11px]">
+                                Review
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function setTenantModalCat(cat) {
+            currentModalTenantCat = cat;
+            renderTenantModalContent();
+        }
+
+        let selectedReviewRating = 5;
+
+        function openMenuDetail(menuId, fromRoulette = false) {
+            const menu = allMenus.find(m => m.id === menuId);
+            if (!menu) return;
+
+            selectedReviewRating = 5;
+            const isFav = appState.favorites.includes(menu.id);
+            const menuReviews = appState.reviews.filter(r => r.menuId === menu.id);
+            const isRouletteTarget = appState.roulettePickedMenuId === menu.id;
+
+            document.getElementById('menuDetailBody').innerHTML = `
+                <div class="bg-kr-sky rounded-3xl p-4 text-center relative">
+                    <button onclick="toggleFavorite('${menu.id}', false)" id="detailFavBtn" class="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-white flex items-center justify-center shadow-xs">
+                        <i data-lucide="heart" class="w-5 h-5 ${isFav ? 'text-pink-500 fill-pink-500' : 'text-slate-500'}"></i>
+                    </button>
+                    <div class="text-4xl mb-2">${getCategoryEmoji(menu.category)}</div>
+                    <span class="inline-block px-2.5 py-0.5 rounded-full bg-white text-[10px] font-extrabold text-slate-700">
+                        ${menu.category}
+                    </span>
+                    <h3 class="font-display font-extrabold text-lg text-slate-900 mt-1.5">${menu.name}</h3>
+                    <p class="text-xs font-semibold text-slate-600">${menu.tenantName} • Kantin Vokasi UI</p>
+                    <div class="mt-2.5 inline-flex items-center gap-3 bg-kr-coral-grad text-white px-4 py-1.5 rounded-full text-xs font-extrabold">
+                        <span>${formatRupiah(menu.price, menu.priceMax)}</span>
+                        <span>•</span>
+                        <span>★ ${menu.rating}</span>
+                    </div>
+                </div>
+
+                <!-- Verified Review Form -->
+                <div class="bg-white rounded-3xl p-4 shadow-2xs space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h4 class="font-display font-extrabold text-sm text-slate-900">Tulis Ulasan Menu</h4>
+                        ${(fromRoulette || isRouletteTarget) ? `
+                            <span class="text-[10px] font-extrabold bg-kr-green-grad text-white px-2.5 py-0.5 rounded-full">
+                                +Misi Roulette!
+                            </span>
+                        ` : `
+                            <span class="text-[10px] font-bold bg-kr-sky text-slate-800 px-2.5 py-0.5 rounded-full">
+                                +Progres Misi
+                            </span>
+                        `}
+                    </div>
+
+                    <div class="flex items-center gap-1.5" id="ratingStarsInput">
+                        ${[1, 2, 3, 4, 5].map(num => `
+                            <button type="button" onclick="setReviewRating(${num})" class="star-btn p-1">
+                                <i data-lucide="star" class="w-6 h-6 text-amber-400 fill-amber-400"></i>
+                            </button>
+                        `).join('')}
+                    </div>
+
+                    <textarea
+                        id="reviewCommentInput"
+                        rows="2"
+                        placeholder="Gimana rasa, porsi, dan harganya? (min. 5 karakter)..."
+                        class="w-full rounded-2xl bg-slate-50 border border-slate-200 p-3 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-kr-coral"
+                    ></textarea>
+
+                    <button onclick="submitMenuReview('${menu.id}', ${fromRoulette || isRouletteTarget})" class="w-full bg-kr-green-grad hover:opacity-95 text-white font-display font-extrabold text-xs py-2.5 rounded-full shadow-xs active:scale-98 transition-transform">
+                        Submit Verified Review
+                    </button>
+                </div>
+
+                <!-- Existing Reviews List -->
+                <div class="space-y-2">
+                    <h4 class="font-display font-extrabold text-xs text-slate-800">Ulasan Mahasiswa (${menuReviews.length})</h4>
+                    ${menuReviews.length === 0 ? `
+                        <p class="text-xs text-slate-500 bg-white/70 rounded-2xl p-3 text-center">Belum ada ulasan untuk menu ini. Jadilah yang pertama!</p>
+                    ` : menuReviews.map(r => `
+                        <div class="bg-white rounded-2xl p-3 text-xs shadow-2xs">
+                            <div class="flex items-center justify-between font-bold text-slate-800">
+                                <span>${appState.userName}</span>
+                                <span class="text-amber-500">${'★'.repeat(r.rating)}</span>
+                            </div>
+                            <p class="text-slate-600 mt-1">${r.comment}</p>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+
+            openModal('menuDetailModal');
+            lucide.createIcons();
+        }
+
+        function setReviewRating(val) {
+            selectedReviewRating = val;
+            const buttons = document.querySelectorAll('#ratingStarsInput .star-btn i');
+            buttons.forEach((icon, idx) => {
+                if (idx < val) {
+                    icon.classList.add('text-amber-400', 'fill-amber-400');
+                    icon.classList.remove('text-slate-300');
+                } else {
+                    icon.classList.remove('text-amber-400', 'fill-amber-400');
+                    icon.classList.add('text-slate-300');
+                }
+            });
+        }
+
+        function submitMenuReview(menuId, isFromRoulette) {
+            const input = document.getElementById('reviewCommentInput');
+            const comment = input.value.trim();
+            if (comment.length < 5) {
+                showToast('Tulis ulasan minimal 5 karakter ya!');
+                return;
+            }
+
+            const menu = allMenus.find(m => m.id === menuId);
+            if (!menu) return;
+
+            appState.reviews.unshift({
+                id: 'rev-' + Date.now(),
+                menuId: menu.id,
+                menuName: menu.name,
+                tenantName: menu.tenantName,
+                rating: selectedReviewRating,
+                comment: comment,
+                fromRoulette: Boolean(isFromRoulette),
+                date: new Date().toLocaleDateString('id-ID')
+            });
+
+            if (isFromRoulette) {
+                appState.rouletteReviewedDone = true;
+            }
+
+            saveState();
+            showToast('Ulasan tersimpan! Progres Weekly Mission diperbarui.');
+            openMenuDetail(menuId, isFromRoulette);
+
+            if (appState.activeTab === 'challenge') renderChallengeSection();
+            if (appState.activeTab === 'home') renderHome();
+            if (appState.activeTab === 'profile') renderProfileSection();
+        }
+
+        function toggleFavorite(menuId, fromTenantModal = false) {
+            const idx = appState.favorites.indexOf(menuId);
+            const menu = allMenus.find(m => m.id === menuId);
+            if (idx === -1) {
+                appState.favorites.push(menuId);
+                if (menu && menu.price !== null && menu.price <= 15000) {
+                    showToast('Disimpan! +1 progres misi menu hemat ≤ Rp15.000');
+                } else {
+                    showToast('Menu disimpan ke My Favorites');
+                }
+            } else {
+                appState.favorites.splice(idx, 1);
+                showToast('Dihapus dari My Favorites');
+            }
+            saveState();
+
+            if (fromTenantModal) {
+                renderTenantModalContent();
+            } else {
+                const btn = document.getElementById('detailFavBtn');
+                if (btn) {
+                    const active = appState.favorites.includes(menuId);
+                    btn.innerHTML = `<i data-lucide="heart" class="w-5 h-5 ${active ? 'text-pink-500 fill-pink-500' : 'text-slate-500'}"></i>`;
+                    lucide.createIcons();
+                }
+            }
+
+            if (appState.activeTab === 'search') renderSearchSection();
+            if (appState.activeTab === 'profile') renderProfileSection();
+        }
+
+        // =========================================================================
+        // 10. PROFILE, ACTIVITIES, SETTINGS & HELP
+        // =========================================================================
+        function renderProfileSection() {
+            const missions = computeMissions();
+            const completedMissions = missions.filter(m => m.completed).length;
+
+            document.getElementById('profileUserName').textContent = `Hi, ${appState.userName}!`;
+            document.getElementById('profileUserBio').textContent = appState.userBio;
+
+            document.getElementById('statFavorites').textContent = String(appState.favorites.length).padStart(2, '0');
+            document.getElementById('statReviews').textContent = String(appState.reviews.length).padStart(2, '0');
+            document.getElementById('statMissions').textContent = String(completedMissions).padStart(2, '0');
+        }
+
+        function openActivityDrawer(type) {
+            const titleEl = document.getElementById('infoModalTitle');
+            const bodyEl = document.getElementById('infoModalBody');
+
+            if (type === 'favorites') {
+                titleEl.textContent = 'My Favorites';
+                const favMenus = appState.favorites.map(id => allMenus.find(m => m.id === id)).filter(Boolean);
+                bodyEl.innerHTML = favMenus.length === 0
+                    ? `<p class="text-xs text-slate-600 text-center py-6">Belum ada menu favorit. Simpan menu kesukaanmu di Kantin Vokasi UI!</p>`
+                    : favMenus.map(m => `
+                        <div onclick="closeModal('infoModal'); openMenuDetail('${m.id}')" class="bg-white rounded-2xl p-3.5 flex items-center justify-between shadow-2xs cursor-pointer">
+                            <div>
+                                <div class="font-display font-extrabold text-xs text-slate-900">${m.name}</div>
+                                <div class="text-[11px] text-slate-500">${m.tenantName}</div>
+                            </div>
+                            <span class="font-extrabold text-xs text-kr-coral">${formatRupiah(m.price, m.priceMax)}</span>
+                        </div>
+                    `).join('');
+            } else if (type === 'reviews') {
+                titleEl.textContent = 'My Reviews';
+                bodyEl.innerHTML = appState.reviews.length === 0
+                    ? `<p class="text-xs text-slate-600 text-center py-6">Belum ada ulasan. Yuk beri ulasan pada menu di Kanvok!</p>`
+                    : appState.reviews.map(r => `
+                        <div class="bg-white rounded-2xl p-3.5 shadow-2xs text-xs">
+                            <div class="flex items-center justify-between font-display font-extrabold text-slate-900">
+                                <span>${r.menuName}</span>
+                                <span class="text-amber-500">${'★'.repeat(r.rating)}</span>
+                            </div>
+                            <div class="text-[10px] text-slate-400 mt-0.5">${r.tenantName} • ${r.date}</div>
+                            <p class="text-slate-700 mt-1.5">${r.comment}</p>
+                        </div>
+                    `).join('');
+            } else if (type === 'achievements') {
+                titleEl.textContent = 'My Achievements';
+                const missions = computeMissions();
+                bodyEl.innerHTML = missions.map(m => `
+                    <div class="bg-white rounded-2xl p-3.5 flex items-center justify-between shadow-2xs">
+                        <div>
+                            <div class="font-display font-extrabold text-xs text-slate-900">${m.badgeName} Badge</div>
+                            <div class="text-[11px] text-slate-500">${m.title}</div>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold ${m.completed ? 'bg-kr-green-grad text-white' : 'bg-slate-200 text-slate-600'}">
+                            ${m.completed ? 'Unlocked' : 'Locked'}
+                        </span>
+                    </div>
+                `).join('');
+            }
+
+            openModal('infoModal');
+            lucide.createIcons();
+        }
+
+        function openEditProfileModal() {
+            document.getElementById('infoModalTitle').textContent = 'Edit Profile';
+            document.getElementById('infoModalBody').innerHTML = `
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-800 mb-1">Nama Panggilan</label>
+                        <input id="editNameInput" type="text" value="${appState.userName}" class="w-full rounded-2xl bg-white border border-slate-300 px-3.5 py-2 text-xs font-semibold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-800 mb-1">Bio Singkat</label>
+                        <input id="editBioInput" type="text" value="${appState.userBio}" class="w-full rounded-2xl bg-white border border-slate-300 px-3.5 py-2 text-xs font-semibold">
+                    </div>
+                    <button onclick="saveProfileChanges()" class="w-full bg-kr-green-grad text-white font-display font-extrabold text-xs py-2.5 rounded-full shadow-xs">
+                        Simpan Perubahan
+                    </button>
+                </div>
+            `;
+            openModal('infoModal');
+        }
+
+        function saveProfileChanges() {
+            const name = document.getElementById('editNameInput').value.trim();
+            const bio = document.getElementById('editBioInput').value.trim();
+            if (name) appState.userName = name;
+            if (bio) appState.userBio = bio;
+            saveState();
+            renderProfileSection();
+            closeModal('infoModal');
+            showToast('Profil berhasil diperbarui');
+        }
+
+        function openSettingsModal() {
+            document.getElementById('infoModalTitle').textContent = 'Settings';
+            document.getElementById('infoModalBody').innerHTML = `
+                <div class="space-y-3">
+                    <div class="bg-white rounded-2xl p-3.5 text-xs text-slate-600">
+                        <div class="font-display font-extrabold text-slate-900 text-sm mb-1">Reset Data Simulasi</div>
+                        <p>Gunakan tombol ini untuk mengosongkan progres misi, favorit, dan ulasan saat memulai demo presentasi baru.</p>
+                        <button onclick="resetAllDemoData()" class="mt-2.5 px-4 py-2 rounded-full bg-kr-sky text-slate-900 font-bold text-xs">
+                            Reset Progres Misi
+                        </button>
+                    </div>
+                    <button onclick="logoutSession()" class="w-full bg-kr-coral-grad text-white font-display font-extrabold text-xs py-3 rounded-full shadow-xs">
+                        Log Out
+                    </button>
+                </div>
+            `;
+            openModal('infoModal');
+        }
+
+        function resetAllDemoData() {
+            appState = { ...defaultState };
+            saveState();
+            closeModal('infoModal');
+            switchTab('home');
+            showToast('Seluruh data & progres misi berhasil direset');
+        }
+
+        function logoutSession() {
+            appState.userName = 'Guest Foodie';
+            saveState();
+            renderProfileSection();
+            closeModal('infoModal');
+            showToast('Kamu telah keluar dari akun');
+        }
+
+        function openHelpModal() {
+            document.getElementById('infoModalTitle').textContent = 'Help & Information';
+            document.getElementById('infoModalBody').innerHTML = `
+                <div class="bg-white rounded-2xl p-4 space-y-2.5 text-xs text-slate-700 leading-relaxed">
+                    <h4 class="font-display font-extrabold text-sm text-slate-900">Tentang Kelana Rasa</h4>
+                    <p><strong>Kelana Rasa</strong> membantu mahasiswa dan pengunjung memilih makanan & minuman di <strong>Kantin Vokasi UI (Kanvok)</strong> sesuai kategori dan budget.</p>
+                    <p><strong>Catatan Harga:</strong> Menu yang belum mencantumkan harga di papan tenant ditandai dengan tanda strip (<strong>-</strong>) dan otomatis disembunyikan saat kamu menggunakan filter budget maksimal.</p>
+                    <p><strong>Weekly Challenge:</strong> Misi terverifikasi otomatis melalui ulasan asli, penggunaan Food Roulette, serta penyimpanan menu hemat ke Favorites.</p>
+                </div>
+            `;
+            openModal('infoModal');
+        }
+
+        function openNotifications() {
+            document.getElementById('notifDot')?.classList.add('hidden');
+            document.getElementById('infoModalTitle').textContent = 'Notifications';
+            document.getElementById('infoModalBody').innerHTML = `
+                <div class="space-y-2.5 text-xs">
+                    <div class="bg-white rounded-2xl p-3.5 shadow-2xs">
+                        <div class="font-display font-extrabold text-slate-900">Vokasi Food Hunt Dimulai!</div>
+                        <p class="text-slate-600 mt-0.5">Selesaikan 3 misi minggu ini di Kantin Vokasi UI untuk membuka semua badge.</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-3.5 shadow-2xs">
+                        <div class="font-display font-extrabold text-slate-900">16 Tenant Kanvok Tersedia</div>
+                        <p class="text-slate-600 mt-0.5">Cek daftar menu & filter budget mulai Rp5.000 kelipatan 5 ribu.</p>
+                    </div>
+                </div>
+            `;
+            openModal('infoModal');
+        }
+
+        // =========================================================================
+        // 11. MODAL HELPERS & EVENT LISTENERS
+        // =========================================================================
+        function openModal(id) {
+            const el = document.getElementById(id);
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        }
+
+        function closeModalOnBackdrop(event, id) {
+            if (event.target.id === id) {
+                closeModal(id);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Search text input listener
+            const searchInput = document.getElementById('searchMenuInput');
+            searchInput.addEventListener('input', (e) => {
+                document.getElementById('clearSearchInputBtn').classList.toggle('hidden', e.target.value.length === 0);
+                renderSearchSection();
+            });
+
+            // Search Price Slider (kelipatan Rp5.000)
+            document.getElementById('searchPriceSlider').addEventListener('input', (e) => {
+                appState.searchMaxPrice = parseInt(e.target.value, 10);
+                renderSearchSection();
+            });
+
+            // Roulette Budget Slider (kelipatan Rp5.000)
+            document.getElementById('rouletteBudgetSlider').addEventListener('input', (e) => {
+                appState.rouletteMaxPrice = parseInt(e.target.value, 10);
+                renderRouletteSection();
+            });
+
+            // Initialize default view
+            switchTab('home');
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
